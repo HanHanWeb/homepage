@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  FileText,
   FolderGit2,
   Languages,
   Link2,
@@ -59,7 +58,6 @@ export function CommandPaletteDialog({ open, onOpenChange: setOpen }: { open: bo
     { id: "contributions", icon: Trophy, label: t.contributions.title },
     { id: "contact", icon: Mail, label: t.contact.title },
     { id: "friends", icon: Link2, label: t.friends.title, href: "/friends" },
-    { id: "blog", icon: FileText, label: t.blog.title, href: "/blog" },
   ];
 
   return (

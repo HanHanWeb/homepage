@@ -126,7 +126,6 @@ export function Projects() {
       <article className="mt-7 overflow-hidden rounded-xl border border-border/60 bg-muted/40 sm:mt-10">
         <div className="grid items-start gap-5 p-4 min-[375px]:p-5 sm:gap-8 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10">
           <div className="flex min-w-0 flex-col items-start">
-            <p className="mb-2 text-xs font-medium tracking-widest text-muted-foreground">{en ? featured.name : featured.nameEn.toUpperCase()}</p>
             <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">{en ? featured.nameEn : featured.name}</h2>
             <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:gap-2">
               {roles.map((role) => (

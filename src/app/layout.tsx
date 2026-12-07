@@ -31,9 +31,6 @@ export const metadata: Metadata = {
     images: ["/icon.png"],
   },
   twitter: { card: "summary" },
-  alternates: {
-    types: { "application/rss+xml": "/feed.xml" },
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

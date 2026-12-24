@@ -25,7 +25,7 @@ const SIDE_FADE_MASK = {
 } as const;
 
 export function Hero() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const isLight = resolvedTheme === "light";
@@ -73,7 +73,7 @@ export function Hero() {
               intro="type"
               introDuration={0.65}
               sweep={false}
-              className="font-serif-sc h-20"
+              className={locale === "zh" ? "font-sans h-20" : "font-serif-sc h-20"}
             />
           </h1>
 

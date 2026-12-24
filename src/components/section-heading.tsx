@@ -18,12 +18,12 @@ export function SectionHeading({
     <div className="flex items-baseline justify-between gap-4">
       <Heading className="font-serif-sc relative inline-block text-3xl tracking-tight sm:text-4xl">
         {title}
-        <span className="absolute -top-0.5 -right-2.5 size-2 rounded-full bg-[#00bc7d]" aria-hidden />
+        <span className="absolute -top-0.5 -right-2.5 size-2 rounded-full bg-[#2b7fff]" aria-hidden />
       </Heading>
       {href ? (
         <Link
           href={href}
-          className="group flex items-center gap-0.5 text-sm font-normal tracking-widest text-muted-foreground/40 transition-colors hover:text-[#00bc7d]"
+          className="group flex items-center gap-0.5 text-sm font-normal tracking-widest text-muted-foreground/40 transition-colors hover:text-[#2b7fff]"
         >
           {tag}
           <ArrowUpRight

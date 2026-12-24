@@ -45,6 +45,9 @@ const STAT_ICONS = [
   </>,
 ];
 
+/** 界面生态精选项目暂时注释掉，恢复时改为 true。 */
+const SHOW_FEATURED_PROJECT = false;
+
 function ProjectLinks({ project, en }: { project: Project; en: boolean }) {
   const isGitHub = project.url?.startsWith("https://github.com/");
   const githubUrl = project.githubUrl ?? (isGitHub ? project.url : undefined);
@@ -123,6 +126,7 @@ export function Projects() {
         lines={en ? ["Ideas, brought to life."] : ["把想法，做成可以使用的东西。"]}
       />
 
+      {SHOW_FEATURED_PROJECT && (
       <article className="mt-7 overflow-hidden rounded-xl border border-border/60 bg-muted/40 sm:mt-10">
         <div className="grid items-start gap-5 p-4 min-[375px]:p-5 sm:gap-8 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10">
           <div className="flex min-w-0 flex-col items-start">
@@ -159,6 +163,7 @@ export function Projects() {
           <ProjectTestimonials quotes={featured.quotes} en={en} />
         </div>
       </article>
+      )}
 
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
         <FilterTabs

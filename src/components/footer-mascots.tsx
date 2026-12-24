@@ -18,7 +18,7 @@ function Mascot({ kind }: { kind: "clover" | "star" }) {
     <div className="relative -mb-2 size-20 translate-y-3 sm:size-24">
       <BotAvatar
         type={kind}
-        shading="fabric"
+        shading="plastic"
         size="100%"
         interactive
         jumpEvery={0}

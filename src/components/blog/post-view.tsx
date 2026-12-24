@@ -171,7 +171,7 @@ export function PostView({ post }: { post: Post }) {
                         href={toHref(seg.value)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-sm underline decoration-[#00bc7d]/60 decoration-[1.5px] underline-offset-4 transition-colors hover:text-[#00bc7d] hover:decoration-[#00bc7d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        className="rounded-sm underline decoration-[#2b7fff]/60 decoration-[1.5px] underline-offset-4 transition-colors hover:text-[#2b7fff] hover:decoration-[#2b7fff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
                         {seg.value}
                       </a>

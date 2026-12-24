@@ -73,7 +73,7 @@ export function BlogView({ posts }: { posts: Post[] }) {
                   </div>
 
                   <div className="min-w-0 self-start md:col-start-1 md:row-start-1 xl:col-start-2">
-                    <h2 className="line-clamp-3 text-balance text-xl font-medium leading-[1.45] tracking-tight decoration-[#00bc7d] decoration-2 underline-offset-4 group-hover/blog:underline md:text-[23px] xl:text-2xl xl:leading-8">
+                    <h2 className="line-clamp-3 text-balance text-xl font-medium leading-[1.45] tracking-tight decoration-[#2b7fff] decoration-2 underline-offset-4 group-hover/blog:underline md:text-[23px] xl:text-2xl xl:leading-8">
                       {post.title}
                     </h2>
                     {post.description && (

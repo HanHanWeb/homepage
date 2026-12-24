@@ -1,5 +1,5 @@
 import type { SimpleIcon } from "simple-icons";
-import { siAfdian, siBilibili, siGithub, siQq, siX } from "simple-icons";
+import { siAfdian, siGithub } from "simple-icons";
 
 import type { BrandIconDef } from "@/components/ui/brand-icon";
 
@@ -23,12 +23,6 @@ export const SOCIALS: Array<{
     icon: siGithub,
   },
   {
-    name: "X",
-    handle: "@Mountain_Know",
-    href: "https://x.com/Mountain_Know",
-    icon: siX,
-  },
-  {
     name: "Bonjour",
     handle: "@astra",
     href: "https://bonjour.bio/astra",
@@ -38,18 +32,6 @@ export const SOCIALS: Array<{
     name: "邮箱",
     handle: "im[at]hhan.me",
     href: "mailto:im@hhan.me",
-  },
-  {
-    name: "QQ",
-    handle: "1956526909",
-    href: "https://qm.qq.com/q/XjHABirz6m",
-    icon: siQq,
-  },
-  {
-    name: "Bilibili",
-    handle: "UID 518129719",
-    href: "https://space.bilibili.com/518129719",
-    icon: siBilibili,
   },
   {
     name: "爱发电",

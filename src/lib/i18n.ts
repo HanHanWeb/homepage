@@ -21,9 +21,8 @@ export const dictionaries = {
     about: {
       title: "关于",
       lead: "一名来自中国河南的大学学生，同时是一名开发者与设计师。",
-      description:
-        "平时喜欢折腾各种小项目，把想法从草图变成可用的产品。",
       designNote: "我关注简洁、克制的设计。",
+      roles: "NextStep 黑客松联合创始人，界面生态创始人。",
       facts: [
         { label: "坐标", value: "西安", tag: "" },
         { label: "年龄", value: "19", tag: "" },
@@ -44,18 +43,13 @@ export const dictionaries = {
             {
               hint: "UI/UX",
               images: [
-                { projectId: "gallery", src: "/gallery-home.webp", alt: "Gallery 作品库页面" },
-                { projectId: "gallery", src: "/gallery-post.webp", alt: "Gallery 作品详情页" },
-                { projectId: "gallery", src: "/gallery-user.webp", alt: "Gallery 个人主页" },
-                { projectId: "ipoa", src: "/gallery-ipoa-home.webp", alt: "IPOA 赛事系统活动首页" },
-                { projectId: "ipoa", src: "/gallery-ipoa-submit.webp", alt: "IPOA 赛事系统作品提交" },
-                { projectId: "ipoa", src: "/gallery-ipoa-voting.webp", alt: "IPOA 赛事系统人气之星投票" },
+                { projectId: "nextstep-home", src: "/project-nextstep-home.webp", alt: "NextStep 首页：迈出你改变世界的下一步" },
+                { projectId: "nextstep-portal", src: "/project-nextstep-portal.webp", alt: "NextStep Portal 选手总览页面" },
                 { projectId: "intereco-home", src: "/gallery-intereco-home.webp", alt: "界面生态主页首屏" },
                 { projectId: "intereco-home", src: "/gallery-intereco-testimonials.webp", alt: "界面生态创作者寄语" },
                 { projectId: "intereco-home", src: "/gallery-intereco-footer.webp", alt: "界面生态主页页脚" },
                 { projectId: "intereco-home", src: "/gallery-intereco-partners.webp", alt: "界面生态合作项目" },
                 { projectId: "intereco-home", src: "/gallery-intereco-news.webp", alt: "界面生态新闻中心" },
-                { projectId: "roadmap", src: "/project-roadmap.webp", alt: "roadmap 界面：功能投票与路线图看板" },
               ],
             },
             {
@@ -79,10 +73,9 @@ export const dictionaries = {
         { title: "影像创作", options: ["摄影", "航拍", "视频剪辑"], video: true, note: "仅展示部分航拍片段，素材仅经初步剪辑、未做后期处理，请以实际成片为准。" },
       ],
       workTitles: {
-        roadmap: "roadmap",
+        "nextstep-home": "NextStep 首页",
+        "nextstep-portal": "NextStep Portal",
         "intereco-home": "界面生态主页",
-        ipoa: "IPOA 赛事系统",
-        gallery: "界面生态作品中心",
         newspaper: "澎湃报",
       },
     },
@@ -144,9 +137,8 @@ export const dictionaries = {
     about: {
       title: "About",
       lead: "A university student from Henan, China, also a developer and designer.",
-      description:
-        "I love tinkering with small projects and turning ideas from sketches into usable products.",
       designNote: "I care about concise, restrained design.",
+      roles: "Co-founder of NextStep Hackathon and founder of Intereco.",
       facts: [
         { label: "Base", value: "Xi'an", tag: "" },
         { label: "Age", value: "19", tag: "" },
@@ -167,18 +159,13 @@ export const dictionaries = {
             {
               hint: "UI/UX",
               images: [
-                { projectId: "gallery", src: "/gallery-home.webp", alt: "Gallery library page" },
-                { projectId: "gallery", src: "/gallery-post.webp", alt: "Gallery work detail page" },
-                { projectId: "gallery", src: "/gallery-user.webp", alt: "Gallery profile page" },
-                { projectId: "ipoa", src: "/gallery-ipoa-home.webp", alt: "IPOA event dashboard" },
-                { projectId: "ipoa", src: "/gallery-ipoa-submit.webp", alt: "IPOA work submission" },
-                { projectId: "ipoa", src: "/gallery-ipoa-voting.webp", alt: "IPOA community voting" },
+                { projectId: "nextstep-home", src: "/project-nextstep-home.webp", alt: "NextStep homepage: take your next step to change the world" },
+                { projectId: "nextstep-portal", src: "/project-nextstep-portal.webp", alt: "NextStep Portal contestant overview page" },
                 { projectId: "intereco-home", src: "/gallery-intereco-home.webp", alt: "Intereco homepage hero" },
                 { projectId: "intereco-home", src: "/gallery-intereco-testimonials.webp", alt: "Intereco creator testimonials" },
                 { projectId: "intereco-home", src: "/gallery-intereco-footer.webp", alt: "Intereco homepage footer" },
                 { projectId: "intereco-home", src: "/gallery-intereco-partners.webp", alt: "Intereco partnership projects" },
                 { projectId: "intereco-home", src: "/gallery-intereco-news.webp", alt: "Intereco news center" },
-                { projectId: "roadmap", src: "/project-roadmap.webp", alt: "roadmap interface: feature voting and roadmap board" },
               ],
             },
             {
@@ -202,10 +189,9 @@ export const dictionaries = {
         { title: "Visual Creation", options: ["Photography", "Aerial", "Video Editing"], video: true, note: "A selection of aerial footage only — roughly cut, with no post-production; please refer to the final film." },
       ],
       workTitles: {
-        roadmap: "roadmap",
+        "nextstep-home": "NextStep Homepage",
+        "nextstep-portal": "NextStep Portal",
         "intereco-home": "Intereco Homepage",
-        ipoa: "IPOA Competition System",
-        gallery: "Intereco Works Center",
         newspaper: "The Surging Newspaper",
       },
     },

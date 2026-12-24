@@ -17,7 +17,7 @@ import {
 const W = 1080;
 const H = 1440;
 const PAD = 88;
-const ACCENT = "#00bc7d";
+const ACCENT = "#2b7fff";
 /** 正文字距：折行测量与逐字符绘制共用同一值 */
 const BODY_TRACKING = 2;
 
@@ -295,8 +295,8 @@ async function renderPoster(
   ctx.fillRect(0, 0, W, H);
   const glow = (cy: number, r: number, alpha: number) => {
     const g = ctx.createRadialGradient(W / 2, cy, 0, W / 2, cy, r);
-    g.addColorStop(0, `rgba(0, 188, 125, ${alpha})`);
-    g.addColorStop(1, "rgba(0, 188, 125, 0)");
+    g.addColorStop(0, `rgba(43, 127, 255, ${alpha})`);
+    g.addColorStop(1, "rgba(43, 127, 255, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   };
@@ -313,7 +313,7 @@ async function renderPoster(
   const metaCenter = titleTop + titleLines.length * titleLH + 57;
   const barTop = metaCenter + 59;
 
-  // 正文块：从绿色短杠下方铺到页脚上方，行数按剩余空间取
+  // 正文块：从主题色短杠下方铺到页脚上方，行数按剩余空间取
   const bodyLH = 58;
   const bodyTop = barTop + 63;
   const bodyBottomLimit = H - PAD - 172 - 40 - 44 - 56;
@@ -384,7 +384,7 @@ async function renderPoster(
     ctx.fillText(minutes, mx, metaCenter);
   }
 
-  // 绿色短杠分隔（同站内 #00bc7d 点缀）
+  // 主题色短杠分隔（同站内 #2b7fff 点缀）
   ctx.fillStyle = ACCENT;
   pathRoundRect(ctx, PAD, barTop, 56, 7, 3.5);
   ctx.fill();
@@ -517,7 +517,7 @@ export function SharePosterButton({ post }: { post: Post }) {
         type="button"
         onClick={generate}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2 text-sm text-muted-foreground transition-colors hover:border-[#00bc7d]/50 hover:text-[#00bc7d] disabled:pointer-events-none disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2 text-sm text-muted-foreground transition-colors hover:border-[#2b7fff]/50 hover:text-[#2b7fff] disabled:pointer-events-none disabled:opacity-60"
       >
         {busy ? (
           <Spinner className="size-4" />

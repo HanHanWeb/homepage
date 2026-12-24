@@ -8,7 +8,7 @@ export default function Loading() {
 
   return (
     <div className="grid min-h-dvh place-items-center">
-      <Spinner label={locale === "en" ? "Loading page" : "正在加载页面"} className="size-8 text-emerald-600 dark:text-emerald-400" />
+      <Spinner label={locale === "en" ? "Loading page" : "正在加载页面"} className="size-8 text-ring" />
     </div>
   );
 }

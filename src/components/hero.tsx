@@ -82,7 +82,7 @@ export function Hero() {
               {LINES.map((line, i) =>
                 line.kind === "cmd" ? (
                   <div key={i} className="flex gap-2">
-                    <span className="text-green-500">❯</span>
+                    <span className="text-ring">❯</span>
                     <span>{line.text}</span>
                   </div>
                 ) : (

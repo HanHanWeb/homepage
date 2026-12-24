@@ -19,7 +19,6 @@ import {
   siReact,
   siSqlite,
   siTailwindcss,
-  siTrae,
   siTypescript,
   type SimpleIcon,
 } from "simple-icons";
@@ -49,14 +48,10 @@ const SKILLS: Array<{ name: string; icon: SimpleIcon }> = [
   { name: "CSS", icon: siCss },
 ];
 
-/** VS Code 品牌图标(官方 svg 提取的 path,simple-icons 未收录微软系品牌故本地定义) */
-const siVisualstudiocode: SimpleIcon = {
-  title: "Visual Studio Code",
-  slug: "visualstudiocode",
-  svg: "http://www.w3.org/2000/svg",
-  source: "https://code.visualstudio.com",
-  hex: "007ACC",
-  path: "M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .325 8.74L3.899 12 .325 15.26a1 1 0 0 0 .002 1.479L1.65 17.94a1 1 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z",
+/** Antigravity 品牌图标(官方 svg 提取的 path) */
+const antigravityIcon: BrandIconDef = {
+  viewBox: "0 0 180 180",
+  path: "M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z",
 };
 
 /** Codex 品牌图标(官方 svg,128 网格) */
@@ -69,8 +64,7 @@ const TOOLS: Array<{ name: string; icon?: SimpleIcon | BrandIconDef }> = [
   { name: "OpenCode", icon: siOpencode },
   { name: "Codex", icon: codexIcon },
   { name: "DeepSeek Harness", icon: siDeepseek },
-  { name: "Trae", icon: siTrae },
-  { name: "VS Code", icon: siVisualstudiocode },
+  { name: "Antigravity", icon: antigravityIcon },
   { name: "WorkBuddy", icon: siCodebuddy },
 ];
 
@@ -87,7 +81,7 @@ export function About() {
           <div className="space-y-2.5">
             <ScrollTextReveal
               className="max-w-3xl text-xl leading-relaxed tracking-tight sm:text-2xl"
-              lines={[t.about.lead, t.about.description, t.about.designNote]}
+              lines={[t.about.lead, t.about.designNote, t.about.roles]}
             />
             <dl className="mt-6 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4 sm:gap-x-12">
               {t.about.facts.map((fact) => (

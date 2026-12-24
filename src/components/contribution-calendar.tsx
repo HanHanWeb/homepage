@@ -1,8 +1,8 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { cloneElement, useCallback, useState, type MouseEvent, type ReactElement } from "react";
-import { GitHubCalendar, type Activity } from "react-github-calendar";
+import { cloneElement, useState, type MouseEvent, type ReactElement } from "react";
+import { GitHubCalendar } from "react-github-calendar";
 
 import { useLanguage } from "@/components/language-provider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -27,33 +27,22 @@ function BlockTooltip({ block, label }: { block: ReactElement; label: string }) 
   );
 }
 
-export function ContributionCalendar({ blockSize, blockMargin, visibleWeeks }: {
+export function ContributionCalendar({ year, blockSize, blockMargin }: {
+  year: number;
   blockSize: number;
   blockMargin: number;
-  visibleWeeks: number;
 }) {
   const { resolvedTheme } = useTheme();
   const { t, locale } = useLanguage();
-  const fitRecentWeeks = useCallback((activities: Activity[]) => {
-    const latest = activities.at(-1);
-    if (!latest) return activities;
-
-    // Keep whole weeks starting on Sunday and ending at the most recent date.
-    const cutoff = new Date(`${latest.date}T00:00:00Z`);
-    cutoff.setUTCDate(cutoff.getUTCDate() - cutoff.getUTCDay() - (visibleWeeks - 1) * 7);
-    const firstVisibleDate = cutoff.toISOString().slice(0, 10);
-    return activities.filter((activity) => activity.date >= firstVisibleDate);
-  }, [visibleWeeks]);
 
   return (
     <TooltipProvider>
       <GitHubCalendar
         username="HanHanWeb"
-        year="last"
+        year={year}
         blockSize={blockSize}
         blockMargin={blockMargin}
         weekStart={0}
-        transformData={fitRecentWeeks}
         fontSize={12}
         colorScheme={resolvedTheme === "dark" ? "dark" : "light"}
         showTotalCount={false}

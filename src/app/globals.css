@@ -124,7 +124,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: #00bc7d;
+  --ring: #2b7fff;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -140,13 +140,13 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  --bottom-glow-primary: oklch(0.702 0.158 160 / 18%);
-  --bottom-glow-secondary: oklch(0.702 0.158 160 / 12%);
-  --color-1: oklch(0.7 0.16 162);
-  --color-2: oklch(0.62 0.15 180);
-  --color-3: oklch(0.84 0.13 148);
-  --color-4: oklch(0.74 0.11 195);
-  --color-5: oklch(0.9 0.09 140);
+  --bottom-glow-primary: oklch(from var(--ring) l c h / 18%);
+  --bottom-glow-secondary: oklch(from var(--ring) l c h / 12%);
+  --color-1: oklch(0.623 0.214 259.815);
+  --color-2: oklch(0.585 0.233 277.117);
+  --color-3: oklch(0.685 0.169 237.323);
+  --color-4: oklch(0.546 0.245 262.881);
+  --color-5: oklch(0.746 0.16 232.661);
 }
 
 .dark {
@@ -168,7 +168,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: #00bc7d;
+  --ring: #2b7fff;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -182,13 +182,13 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  --bottom-glow-primary: oklch(0.702 0.158 160 / 36%);
-  --bottom-glow-secondary: oklch(0.702 0.158 160 / 16%);
-  --color-1: oklch(0.7 0.16 162);
-  --color-2: oklch(0.62 0.15 180);
-  --color-3: oklch(0.84 0.13 148);
-  --color-4: oklch(0.74 0.11 195);
-  --color-5: oklch(0.9 0.09 140);
+  --bottom-glow-primary: oklch(from var(--ring) l c h / 36%);
+  --bottom-glow-secondary: oklch(from var(--ring) l c h / 16%);
+  --color-1: oklch(0.623 0.214 259.815);
+  --color-2: oklch(0.585 0.233 277.117);
+  --color-3: oklch(0.685 0.169 237.323);
+  --color-4: oklch(0.546 0.245 262.881);
+  --color-5: oklch(0.746 0.16 232.661);
 }
 
 @layer base {
@@ -204,7 +204,7 @@
     scroll-padding-top: 5rem;
   }
   ::selection {
-    background: #00bc7d;
+    background: #2b7fff;
     color: #fff;
   }
 }
@@ -577,19 +577,6 @@ html::-webkit-scrollbar {
   .cursor-spotlight[data-spotlight-active]::after {
     opacity: 1;
   }
-}
-
-@keyframes thinking-spark {
-  0% { transform: rotate(0deg) scale(0.85); opacity: 0.65; }
-  50% { transform: rotate(90deg) scale(1); opacity: 1; }
-  100% { transform: rotate(180deg) scale(0.85); opacity: 0.65; }
-}.thinking-spark {
-  animation: thinking-spark 2s steps(8, end) infinite;
-  transform-origin: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .thinking-spark { animation: none; }
 }
 
 /* A frosted surface remains visible over the empty hero, before scrolling. */

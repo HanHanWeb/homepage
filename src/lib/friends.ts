@@ -23,4 +23,10 @@ export const FRIENDS: Array<{
     href: "https://malloymanga.github.io/",
     avatar: "https://malloymanga.github.io/avatar-pixel.webp",
   },
+  {
+    name: "YUYE裕野",
+    description: "传奇太遥远，良夜已来临。",
+    href: "https://www.ggpqq.cn/",
+    avatar: "https://www.ggpqq.cn/yuye.jpeg",
+  },
 ];

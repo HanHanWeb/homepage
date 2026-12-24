@@ -14,6 +14,7 @@ const bonjourIcon: BrandIconDef = {
 /** 联系方式。handle 为副标题，未提供品牌图标时使用邮件图标。 */
 export const SOCIALS: Array<{
   name: string;
+  nameEn?: string;
   handle: string;
   href: string;
   icon?: SimpleIcon | BrandIconDef;
@@ -32,11 +33,13 @@ export const SOCIALS: Array<{
   },
   {
     name: "邮箱",
+    nameEn: "Email",
     handle: "im[at]hhan.me",
     href: "mailto:im@hhan.me",
   },
   {
     name: "爱发电",
+    nameEn: "Afdian",
     handle: "@Astra",
     href: "https://afdian.com/a/han-han",
     icon: siAfdian,

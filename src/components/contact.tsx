@@ -35,7 +35,7 @@ export function Contact() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium leading-5">
-                  {social.name === "邮箱" && locale === "en" ? "Email" : social.name}
+                  {locale === "en" ? (social.nameEn ?? social.name) : social.name}
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">{social.handle}</span>
               </span>

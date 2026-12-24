@@ -19,7 +19,8 @@ const navHeight = "3.5rem";
 const navBlurHeight = `calc(${navOffset} + max(10vh, ${navHeight} + 1.5rem) + 0.5rem)`;
 const settingsRow = "flex min-h-11 items-center justify-between gap-3 px-2.5 py-1";
 const settingsSegments = "flex shrink-0 items-center gap-0.5 rounded-full bg-muted p-0.5";
-const wheelEdgeMask = "linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)";
+const wheelEdgeMask =
+  "linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.15) 4%, rgb(0 0 0 / 0.5) 9%, rgb(0 0 0 / 0.85) 14%, black 20%, black 80%, rgb(0 0 0 / 0.85) 86%, rgb(0 0 0 / 0.5) 91%, rgb(0 0 0 / 0.15) 96%, transparent 100%)";
 
 export function HomeNav({ menu }: { menu?: ReactNode }) {
   const { locale, t, setLocale } = useLanguage();
@@ -206,7 +207,7 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
               </div>
             </div>
 
-            <div className="site-container relative flex min-h-0 flex-1 flex-col">
+            <div className="site-container flex min-h-0 flex-1 flex-col">
               <div
                 className="relative min-h-0 w-full flex-1"
                 style={{ maskImage: wheelEdgeMask, WebkitMaskImage: wheelEdgeMask }}
@@ -222,8 +223,6 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                   onSelect={jumpToSection}
                 />
               </div>
-              <ProgressiveBlur position="top" height="5rem" blurLevels={[1, 4, 10, 18]} />
-              <ProgressiveBlur position="bottom" height="5rem" blurLevels={[1, 4, 10, 18]} />
             </div>
 
             <div className="site-container py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-between md:gap-8">

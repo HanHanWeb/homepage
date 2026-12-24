@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Script from "next/script";
-import { JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Mona_Sans } from "next/font/google";
 import "./globals.css";
 
 import { LanguageProvider } from "@/components/language-provider";
@@ -15,6 +15,13 @@ import { SITE_URL } from "@/lib/site";
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const monaSans = Mona_Sans({
+  variable: "--font-mona-sans",
+  subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -39,14 +46,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="zh-CN"
       suppressHydrationWarning
-      className={`${jetbrainsMono.variable} h-full antialiased`}
+      className={`${jetbrainsMono.variable} ${monaSans.variable} h-full antialiased`}
     >
       <head>
-        {/* MiSans 全站默认字体，CDN 直连 */}
-        <link
-          rel="stylesheet"
-          href="https://cdn-font.hyperos.mi.com/font/css?family=MiSans:100,200,300,400,500,600:Chinese_Simplify,Latin&display=swap"
-        />
+        {/* IBM Plex Sans SC 中文默认字体（Light 300 / Regular 400 / Medium 500 / SemiBold 600，按 unicode-range 分片加载） */}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/ibm-plex-sans-sc.css" as="style" />
+        <link rel="stylesheet" href="/fonts/ibm-plex-sans-sc.css" />
         {/* 预加载常用标题字形，其余字形由完整字体按需提供。 */}
         <link
           rel="preload"

@@ -40,7 +40,7 @@ export function Hero() {
         同色半透明渐变做 8-bit 预乘合成会产生约 18 条周期性竖向色阶带与底边断层。
       */}
       <div
-        className="absolute inset-y-0 left-1/2 w-[calc(100vw+16px)] -translate-x-1/2"
+        className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden"
         style={{ maskImage: BOTTOM_FADE_MASK, WebkitMaskImage: BOTTOM_FADE_MASK }}
       >
         {mounted && resolvedTheme && (
@@ -55,14 +55,14 @@ export function Hero() {
       </div>
       <div className="relative z-10 flex w-full flex-col items-start justify-between gap-6 sm:flex-row sm:items-end sm:gap-8">
         <div className="flex w-full min-w-0 max-w-xl flex-1 flex-col items-start text-left">
-          <InstallBadge className="w-fit animate-blur-in" />
+          <InstallBadge className="w-fit text-base sm:text-sm animate-blur-in" />
 
           {/* 标题：React Bits TechText，鼠标悬停时字母变为虚线路径，桌面可拖拽、点击弹跳。 */}
           <h1 className="relative z-10 mt-2 w-full">
             <TechText
               text={t.hero.title}
               align="left"
-              fontSize={48}
+              fontSize={52}
               fontWeight={400}
               letterSpacing={0.04}
               strokeWidth={1}
@@ -73,12 +73,12 @@ export function Hero() {
               intro="type"
               introDuration={0.65}
               sweep={false}
-              className="font-serif-sc h-16 sm:h-20"
+              className="font-serif-sc h-20"
             />
           </h1>
 
           <p
-            className="mt-1.5 max-w-md text-sm leading-6 text-pretty text-muted-foreground sm:max-w-xl sm:text-base animate-blur-in"
+            className="mt-2.5 max-w-md whitespace-pre-line text-lg leading-8 text-pretty text-muted-foreground sm:mt-2 sm:max-w-xl sm:text-xl sm:leading-8 animate-blur-in"
             style={{ "--blur-delay": "0.35s" } as React.CSSProperties}
           >
             {t.hero.description}
@@ -94,7 +94,7 @@ export function Hero() {
             background="var(--primary)"
             shimmerColor="var(--ring)"
             borderRadius="9999px"
-            className="min-h-10 px-5 py-2 text-primary-foreground"
+            className="min-h-11 px-6 py-2.5 text-base text-primary-foreground sm:min-h-10 sm:px-5 sm:py-2 sm:text-sm"
             onClick={(event) => {
               event.preventDefault();
               document.getElementById("about")?.scrollIntoView({

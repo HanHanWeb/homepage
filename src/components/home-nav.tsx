@@ -19,6 +19,7 @@ const navHeight = "3.5rem";
 const navBlurHeight = `calc(${navOffset} + max(10vh, ${navHeight} + 1.5rem) + 0.5rem)`;
 const settingsRow = "flex min-h-11 items-center justify-between gap-3 px-2.5 py-1";
 const settingsSegments = "flex shrink-0 items-center gap-0.5 rounded-full bg-muted p-0.5";
+const wheelEdgeMask = "linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)";
 
 export function HomeNav({ menu }: { menu?: ReactNode }) {
   const { locale, t, setLocale } = useLanguage();
@@ -205,8 +206,11 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
               </div>
             </div>
 
-            <div className="site-container flex min-h-0 flex-1 flex-col justify-center py-4">
-              <div className="h-[min(360px,52dvh)] w-full md:h-[min(460px,58dvh)]">
+            <div className="site-container relative flex min-h-0 flex-1 flex-col">
+              <div
+                className="relative min-h-0 w-full flex-1"
+                style={{ maskImage: wheelEdgeMask, WebkitMaskImage: wheelEdgeMask }}
+              >
                 <OptionWheel
                   items={sectionLabels}
                   defaultSelected={1}
@@ -218,9 +222,11 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                   onSelect={jumpToSection}
                 />
               </div>
+              <ProgressiveBlur position="top" height="5rem" blurLevels={[1, 4, 10, 18]} />
+              <ProgressiveBlur position="bottom" height="5rem" blurLevels={[1, 4, 10, 18]} />
             </div>
 
-            <div className="site-container border-t border-border/70 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-between md:gap-8">
+            <div className="site-container py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-between md:gap-8">
               <div className={cn(settingsRow, "px-0")}>
                 <span className="text-sm font-normal">{zh ? "外观" : "Appearance"}</span>
                 <div role="radiogroup" aria-label={zh ? "外观" : "Appearance"} className={settingsSegments}>

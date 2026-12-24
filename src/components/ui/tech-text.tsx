@@ -191,6 +191,8 @@ const TechText = ({
     let height = 1;
     let activeBleedX = 0;
     let activeBleedY = 0;
+    let configuredBleedX = -1;
+    let configuredBleedY = -1;
     let dpr = 1;
     let raf = 0;
     let last = performance.now();
@@ -230,7 +232,22 @@ const TechText = ({
     };
 
     const family = (s: Settings) => s.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif';
-    const fontFor = (s: Settings, size: number) => `${s.fontWeight} ${size}px ${family(s)}`;
+    const stretchOf = () => {
+      const raw = getComputedStyle(container).fontStretch?.trim().toLowerCase() || 'normal';
+      if (raw === '125%' || raw === 'expanded') return 'expanded';
+      if (raw === '150%' || raw === 'extra-expanded') return 'extra-expanded';
+      if (raw === '200%' || raw === 'ultra-expanded') return 'ultra-expanded';
+      if (raw === '112.5%' || raw === 'semi-expanded') return 'semi-expanded';
+      if (raw === '87.5%' || raw === 'semi-condensed') return 'semi-condensed';
+      if (raw === '75%' || raw === 'condensed') return 'condensed';
+      return 'normal';
+    };
+    const fontFor = (s: Settings, size: number) => {
+      const stretch = stretchOf();
+      return stretch === 'normal'
+        ? `${s.fontWeight} ${size}px ${family(s)}`
+        : `${stretch} ${s.fontWeight} ${size}px ${family(s)}`;
+    };
 
     const palette = (s: Settings) => {
       const current = getComputedStyle(container).color || '#000000';
@@ -240,6 +257,9 @@ const TechText = ({
 
     const setFont = (target: CanvasRenderingContext2D, s: Settings, size: number) => {
       target.font = fontFor(s, size);
+      if ('fontStretch' in target) {
+        (target as CanvasRenderingContext2D & { fontStretch: string }).fontStretch = stretchOf();
+      }
       if ('letterSpacing' in target) target.letterSpacing = `${s.letterSpacing * size}px`;
       target.textAlign = 'left';
       target.textBaseline = 'alphabetic';
@@ -285,6 +305,7 @@ const TechText = ({
       const key = [
         s.text,
         family(s),
+        stretchOf(),
         s.fontWeight,
         s.fontSize,
         s.letterSpacing,
@@ -790,12 +811,18 @@ const TechText = ({
       raf = 0;
       const s = settingsRef.current;
       if (!s) return;
-      if (s.bleedX !== activeBleedX || s.bleedY !== activeBleedY) sizeDirty = true;
+      if (s.bleedX !== configuredBleedX || s.bleedY !== configuredBleedY) sizeDirty = true;
       if (sizeDirty) {
         sizeDirty = false;
         width = Math.max(1, container.clientWidth);
         height = Math.max(1, container.clientHeight);
-        activeBleedX = s.bleedX;
+        configuredBleedX = s.bleedX;
+        configuredBleedY = s.bleedY;
+        const rect = container.getBoundingClientRect();
+        // 限制横向 bleed 不超出视口左右边界，避免移动端页面被撑宽出现右侧空白。
+        const viewportW = document.documentElement.clientWidth || window.innerWidth;
+        const maxSideBleed = Math.max(0, Math.floor(Math.min(rect.left, viewportW - rect.right)));
+        activeBleedX = Math.min(s.bleedX, maxSideBleed);
         activeBleedY = s.bleedY;
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         const canvasWidth = width + activeBleedX * 2;
@@ -805,7 +832,6 @@ const TechText = ({
         if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
         if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
         // 画布落在半像素上会被浏览器重采样而发虚，这里把它对齐到整数设备像素。
-        const rect = container.getBoundingClientRect();
         const snapX = (Math.round((rect.left - activeBleedX) * dpr) - (rect.left - activeBleedX) * dpr) / dpr;
         const snapY = (Math.round((rect.top - activeBleedY) * dpr) - (rect.top - activeBleedY) * dpr) / dpr;
         canvas.style.left = `${-activeBleedX}px`;
@@ -1101,7 +1127,7 @@ const TechText = ({
     intersectionObserver.observe(container);
     const themeObserver = new MutationObserver(wake);
     for (const node of [document.documentElement, document.body]) {
-      if (node) themeObserver.observe(node, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
+      if (node) themeObserver.observe(node, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'lang'] });
     }
     const schemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     schemeQuery?.addEventListener?.('change', wake);

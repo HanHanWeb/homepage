@@ -201,7 +201,7 @@ function monoFamily(): string {
   const v = getComputedStyle(document.documentElement)
     .getPropertyValue("--font-jetbrains-mono")
     .trim();
-  return v || '"MiSans", sans-serif';
+  return v || '"IBM Plex Sans SC", sans-serif';
 }
 
 /** 加载图片，超时或失败返回 null（调用方走降级绘制） */
@@ -254,7 +254,7 @@ async function renderPoster(
   const c = PALETTES[dark ? "dark" : "light"];
   const mono = monoFamily();
   const serif = '"Noto Serif SC", "Songti SC", "SimSun", serif';
-  const sans = '"MiSans", sans-serif';
+  const sans = '"IBM Plex Sans SC", sans-serif';
 
   // 字体就绪后再绘制（子集加载失败时 3 秒后放行，退化为系统字体）
   await Promise.race([

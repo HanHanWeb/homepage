@@ -5,7 +5,7 @@ export const dictionaries = {
     hero: {
       title: "Hi, I'm Han.",
       description:
-        "一名学生、开发者与设计师。目前主要探索 Web 开发与 AI 应用。",
+        "一名学生、开发者与设计师。\n目前主要探索 Web 开发与 AI 应用。",
       ctaAbout: "关于",
       ctaGithub: "GitHub",
     },
@@ -111,7 +111,7 @@ export const dictionaries = {
     hero: {
       title: "Hi, I'm Han.",
       description:
-        "A student, developer and designer. Currently exploring Web Development and AI.",
+        "A student, developer and designer.\nCurrently exploring Web Development and AI.",
       ctaAbout: "About",
       ctaGithub: "GitHub",
     },

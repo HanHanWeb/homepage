@@ -5,23 +5,13 @@ export const dictionaries = {
     hero: {
       title: "Hi, I'm Han.",
       description:
-        "一名学生、开发者与设计师。喜欢用设计把事情做得简洁、好用又好看，目前主要探索 Web 开发与 AI 应用。",
+        "一名学生、开发者与设计师。目前主要探索 Web 开发与 AI 应用。",
       ctaAbout: "关于",
       ctaGithub: "GitHub",
-      terminal: {
-        whoami: "whoami",
-        han: "Han",
-        catBio: "cat bio.txt",
-        bio1: "本科在读 / 西安",
-        lsSkills: "ls -la skills/",
-        lsOutput: "drwxr-xr-x 前端/设计/运维",
-        curl: "curl -s https://www.hhan.me",
-      },
     },
     about: {
       title: "关于",
       lead: "一名来自中国河南的大学学生，同时是一名开发者与设计师。",
-      designNote: "我关注简洁、克制的设计。",
       roles: "NextStep 黑客松联合创始人，界面生态创始人。",
       facts: [
         { label: "坐标", value: "西安", tag: "" },
@@ -114,30 +104,20 @@ export const dictionaries = {
     meta: {
       title: "Han — Student · Developer · Designer",
       description:
-        "一名学生、开发者与设计师。喜欢用设计把事情做得简洁、好用又好看，目前主要探索 Web 开发与 AI 应用。",
+        "一名学生、开发者与设计师。目前主要探索 Web 开发与 AI 应用。",
     },
   },
   en: {
     hero: {
       title: "Hi, I'm Han.",
       description:
-        "A student, developer and designer. I enjoy making things simple, useful and beautiful with design, currently exploring Web Development and AI.",
+        "A student, developer and designer. Currently exploring Web Development and AI.",
       ctaAbout: "About",
       ctaGithub: "GitHub",
-      terminal: {
-        whoami: "whoami",
-        han: "Han",
-        catBio: "cat bio.txt",
-        bio1: "Undergraduate / Xi'an",
-        lsSkills: "ls -la skills/",
-        lsOutput: "drwxr-xr-x frontend/design/ops",
-        curl: "curl -s https://www.hhan.me",
-      },
     },
     about: {
       title: "About",
       lead: "A university student from Henan, China, also a developer and designer.",
-      designNote: "I care about concise, restrained design.",
       roles: "Co-founder of NextStep Hackathon and founder of Intereco.",
       facts: [
         { label: "Base", value: "Xi'an", tag: "" },

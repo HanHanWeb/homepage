@@ -33,6 +33,13 @@ export function CursorSpotlight({ children, className }: { children: ReactNode; 
       if (active !== card) {
         reset();
         active = card;
+        // Absolute pseudo-elements resolve against the padding box, so pull them
+        // out by the real border widths to sit exactly on the element's edge.
+        const border = getComputedStyle(card);
+        const inset = [border.borderTopWidth, border.borderRightWidth, border.borderBottomWidth, border.borderLeftWidth]
+          .map((width) => `${-parseFloat(width) || 0}px`)
+          .join(" ");
+        card.style.setProperty("--spotlight-inset", inset);
       }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {

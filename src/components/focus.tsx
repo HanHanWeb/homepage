@@ -1,19 +1,16 @@
 "use client";
 
-import { ArrowUpRight, ChevronLeft, ChevronRight, Code2, Component, SquarePlay, Terminal, XIcon } from "@/components/animated-icons";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowUpRight, Code2, Component, SquarePlay, Terminal } from "@/components/animated-icons";
+import { useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { Dialog as DialogPrimitive } from "radix-ui";
 import { useRef, useState } from "react";
 
+import { GalleryLightbox } from "@/components/gallery-lightbox";
 import { useLanguage } from "@/components/language-provider";
-import { ImageSlide } from "@/components/image-slide";
 import { ScrollTextReveal } from "@/components/scroll-text-reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { FilterTabs } from "@/components/filter-tabs";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useImageFlight } from "@/lib/use-image-flight";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +57,6 @@ export function Focus() {
   const filteredProjects = projects.filter((project) => project.categoryId === category);
   const visibleProjects = showAll ? filteredProjects : filteredProjects.slice(0, 4);
   const selectedProject = projects.find((project) => project.projectId === selectedProjectId);
-  const selectedScreenshot = selectedProject?.screenshots[screenshotIndex];
 
 
   const openPreview = (projectId: string, src: string, cropTop: boolean, button: HTMLButtonElement) => {
@@ -101,16 +97,11 @@ export function Focus() {
 
       <div className="mt-10 flex flex-col gap-4">
         <article className={`${panelClass} p-6 sm:p-7`}>
-          <div>
-            <div className="flex items-center justify-between gap-4">
-              <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{design.title}</h3>
-              <Component aria-hidden className="size-5 shrink-0 text-muted-foreground/60" />
-            </div>
-            <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-              {zh ? "从界面到版式，让灵感拥有清晰的表达。" : "From interfaces to layouts, giving ideas a clear visual form."}
-            </p>
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{design.title}</h3>
+            <Component aria-hidden className="size-5 shrink-0 text-muted-foreground/60" />
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <FilterTabs
               ariaLabel={zh ? "设计作品分类" : "Design categories"}
               value={category}
@@ -177,9 +168,6 @@ export function Focus() {
               <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{development.title}</h3>
               <Code2 aria-hidden className="size-5 shrink-0 text-muted-foreground/60" />
             </div>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              {zh ? "让想法落地，也让每一次运行稳定可靠。" : "Building ideas into products, and keeping them running."}
-            </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {development.options.map((option) => <Badge key={option} variant="outline" className="cursor-spotlight h-7 px-3">{option}</Badge>)}
             </div>
@@ -204,9 +192,6 @@ export function Focus() {
               <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{visual.title}</h3>
               <SquarePlay aria-hidden className="size-5 shrink-0 text-muted-foreground/60" />
             </div>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              {zh ? "用镜头记录日常，从另一个角度看世界。" : "Capturing everyday moments, seeing the world from another angle."}
-            </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {visual.options.map((option) => <Badge key={option} variant="outline" className="cursor-spotlight h-7 px-3">{option}</Badge>)}
             </div>
@@ -226,80 +211,27 @@ export function Focus() {
         </div>
       </div>
     </section>
-    <DialogPrimitive.Root open={previewOpen} onOpenChange={(next) => { if (!next) closePreview(); }}>
-      <AnimatePresence onExitComplete={() => setSelectedProjectId(null)}>
-        {previewOpen && selectedProject && (
-          <DialogPrimitive.Portal key="focus-preview-dialog" forceMount>
-            <DialogPrimitive.Overlay asChild forceMount>
-              <motion.div
-                className="fixed inset-0 isolate z-50 bg-black/30 supports-backdrop-filter:backdrop-blur-sm"
-                initial={reducedMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.22, ease: "easeOut" }}
-              />
-            </DialogPrimitive.Overlay>
-            <DialogPrimitive.Content asChild forceMount onCloseAutoFocus={(event) => { event.preventDefault(); previewTrigger.current?.focus(); }}>
-              <motion.div
-                className="fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-full max-w-[calc(100%-2rem)] min-w-0 -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-4xl"
-                initial={reducedMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: reducedMotion ? 0 : 0.2, ease: [0.4, 0, 1, 1] } }}
-                transition={{ duration: reducedMotion ? 0 : 0.18, ease: "easeOut" }}
-              >
-                <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: reducedMotion ? 0 : 0.1, duration: reducedMotion ? 0 : 0.24, ease: "easeOut" }}
-                >
-                  <DialogHeader className="shrink-0 pr-8">
-                    <DialogTitle>{selectedProject.title}</DialogTitle>
-                    <DialogDescription>{selectedProject.category}</DialogDescription>
-                  </DialogHeader>
-                </motion.div>
-                {selectedScreenshot && (
-                  <>
-                    <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-lg border bg-muted/40 p-3 sm:p-5">
-                      <div className={cn("flex w-full items-center justify-center", previewRevealed ? "visible" : "invisible")}>
-                        <ImageSlide src={selectedScreenshot.src} alt={selectedScreenshot.alt} direction={slideDirection} sources={selectedProject.screenshots.map((image) => image.src)} imageRef={previewImage} />
-                      </div>
-                    </div>
-                    {selectedProject.screenshots.length > 1 && (
-                      <div className="flex shrink-0 items-center justify-end gap-2">
-                        <Button variant="outline" size="icon" aria-label={zh ? "上一张" : "Previous image"} onClick={() => { setSlideDirection(-1); setScreenshotIndex((index) => (index - 1 + selectedProject.screenshots.length) % selectedProject.screenshots.length); }}><ChevronLeft aria-hidden /></Button>
-                        <span className="min-w-10 text-center text-xs text-muted-foreground">{screenshotIndex + 1} / {selectedProject.screenshots.length}</span>
-                        <Button variant="outline" size="icon" aria-label={zh ? "下一张" : "Next image"} onClick={() => { setSlideDirection(1); setScreenshotIndex((index) => (index + 1) % selectedProject.screenshots.length); }}><ChevronRight aria-hidden /></Button>
-                      </div>
-                    )}
-                  </>
-                )}
-                <DialogPrimitive.Close asChild>
-                  <Button variant="ghost" className="absolute top-2 right-2" size="icon-sm">
-                    <XIcon />
-                    <span className="sr-only">Close</span>
-                  </Button>
-                </DialogPrimitive.Close>
-              </motion.div>
-            </DialogPrimitive.Content>
-            {previewFlight && (
-              <motion.img
-                key="focus-preview-flight"
-                src={previewFlight.src}
-                alt=""
-                aria-hidden
-                draggable={false}
-                className="pointer-events-none fixed z-[60] rounded-md object-cover shadow-lg"
-                style={{ left: previewFlight.to.left, top: previewFlight.to.top, width: previewFlight.to.width, height: previewFlight.to.height, objectPosition: previewFlight.cropTop ? "top" : "center", transformOrigin: "top left" }}
-                initial={{ x: previewFlight.from.left - previewFlight.to.left, y: previewFlight.from.top - previewFlight.to.top, scaleX: previewFlight.from.width / previewFlight.to.width, scaleY: previewFlight.from.height / previewFlight.to.height }}
-                animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1 }}
-                transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
-                onAnimationComplete={() => { settlePreviewFlight(); }}
-              />
-            )}
-          </DialogPrimitive.Portal>
-        )}
-      </AnimatePresence>
-    </DialogPrimitive.Root>
+    <GalleryLightbox
+      open={previewOpen && Boolean(selectedProject)}
+      onClose={closePreview}
+      onExitComplete={() => setSelectedProjectId(null)}
+      title={selectedProject?.title ?? ""}
+      badge={selectedProject?.category}
+      images={selectedProject?.screenshots.map((img) => ({ src: img.src, alt: img.alt })) ?? []}
+      index={screenshotIndex}
+      direction={slideDirection}
+      onSelectIndex={(nextIndex, dir) => {
+        setSlideDirection(dir);
+        setScreenshotIndex(nextIndex);
+      }}
+      imageRef={previewImage}
+      triggerRef={previewTrigger}
+      flight={previewFlight}
+      revealed={previewRevealed}
+      onFlightComplete={settlePreviewFlight}
+      en={!zh}
+      flightObjectCover
+    />
     </>
   );
 }

@@ -21,7 +21,7 @@ export const FRIENDS: Array<{
     name: "Malloy",
     description: "🌌 📚 🚴 🍻 🌅 📷 🥤 🤟",
     href: "https://malloymanga.github.io/",
-    avatar: "https://malloymanga.github.io/avatar-pixel.webp",
+    avatar: "https://avatars.githubusercontent.com/u/173221295?v=4",
   },
   {
     name: "YUYE裕野",

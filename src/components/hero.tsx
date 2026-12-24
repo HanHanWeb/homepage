@@ -1,98 +1,110 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { useTheme } from "next-themes";
+
+const emptySubscribe = () => () => {};
+
 import { InstallBadge } from "@/components/install-badge";
+import GradientASCII from "@/components/ui/gradient-ascii";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
-import { TiltCard } from "@/components/ui/tilt-card";
+import TechText from "@/components/ui/tech-text";
 import { useLanguage } from "@/components/language-provider";
-import { Terminal } from "@/registry/magicui/terminal";
+import { scrollBehavior } from "@/lib/utils";
+
+/** 浅色模式沿用 React Bits 官方 Light Mode 色阶结构；深色模式保持原有主题蓝渐变。 */
+const GRADIENT_COLORS = {
+  light: ["#4f8ff7", "#e8f0ff", "#b4d0ff", "#7cb4fb"],
+  dark: ["#12305f", "#2b7fff", "#a5d8ff", "#f6f8ff"],
+} as const;
+
+const BOTTOM_FADE_MASK = "linear-gradient(to bottom, black 65%, transparent 98%)";
+const SIDE_FADE_MASK = {
+  light: "linear-gradient(to right, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.65) 50%, black 100%)",
+  dark: "linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.3) 50%, black 100%)",
+} as const;
 
 export function Hero() {
   const { t } = useLanguage();
-
-  const LINES: Array<{ kind: "cmd" | "out"; text: string; at: number }> = [
-    { kind: "cmd", text: t.hero.terminal.whoami, at: 1150 },
-    { kind: "out", text: t.hero.terminal.han, at: 1700 },
-    { kind: "cmd", text: t.hero.terminal.catBio, at: 2150 },
-    { kind: "out", text: t.hero.terminal.bio1, at: 2900 },
-    { kind: "cmd", text: t.hero.terminal.lsSkills, at: 3800 },
-    { kind: "out", text: t.hero.terminal.lsOutput, at: 4700 },
-    { kind: "cmd", text: t.hero.terminal.curl, at: 5150 },
-  ];
+  const { resolvedTheme } = useTheme();
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const isLight = resolvedTheme === "light";
+  const sideMask = isLight ? SIDE_FADE_MASK.light : SIDE_FADE_MASK.dark;
 
   return (
-    <section id="intro" className="flex min-h-dvh flex-col justify-center py-20 sm:py-24">
-      <div className="flex min-w-0 flex-col items-center gap-10 md:grid md:grid-cols-2 md:items-center lg:gap-16">
-        <div className="flex min-w-0 flex-col items-center text-center md:items-start md:text-left">
+    <section id="intro" className="relative flex min-h-dvh flex-col justify-end pt-28 pb-12 sm:pt-32 sm:pb-16">
+      {/*
+        背景按视口宽度铺满，向外多出几像素避免边缘接缝。
+        用 mask-image 直接对 GradientASCII 做左侧与底部渐隐，而不是在上方叠一层
+        from-background -> transparent 渐变遮罩：在深色模式非纯黑背景（oklch(0.182 0 0)）上，
+        同色半透明渐变做 8-bit 预乘合成会产生约 18 条周期性竖向色阶带与底边断层。
+      */}
+      <div
+        className="absolute inset-y-0 left-1/2 w-[calc(100vw+16px)] -translate-x-1/2"
+        style={{ maskImage: BOTTOM_FADE_MASK, WebkitMaskImage: BOTTOM_FADE_MASK }}
+      >
+        {mounted && resolvedTheme && (
+          <div className="size-full" style={{ maskImage: sideMask, WebkitMaskImage: sideMask }}>
+            <GradientASCII
+              colors={isLight ? [...GRADIENT_COLORS.light] : [...GRADIENT_COLORS.dark]}
+              shape="horizon"
+              lightMode={isLight}
+            />
+          </div>
+        )}
+      </div>
+      <div className="relative z-10 flex w-full flex-col items-start justify-between gap-6 sm:flex-row sm:items-end sm:gap-8">
+        <div className="flex w-full min-w-0 max-w-xl flex-1 flex-col items-start text-left">
           <InstallBadge className="w-fit animate-blur-in" />
 
-          {/* 逐字符浮现：纯 CSS 合成器驱动，见 globals.css 的 .hero-char */}
-          <h1
-            aria-label={t.hero.title}
-            className="font-serif-sc mt-7 text-4xl tracking-tight sm:mt-8 sm:text-5xl"
-          >
-            <span className="sr-only">{t.hero.title}</span>
-            {t.hero.title.split("").map((ch, i) => (
-              <span
-                key={`char-${i}`}
-                aria-hidden
-                className="hero-char"
-                style={
-                  {
-                    "--char-delay": `${(0.4 + i * (0.5 / t.hero.title.length)).toFixed(3)}s`,
-                  } as React.CSSProperties
-                }
-              >
-                {ch}
-              </span>
-            ))}
+          {/* 标题：React Bits TechText，鼠标悬停时字母变为虚线路径，桌面可拖拽、点击弹跳。 */}
+          <h1 className="relative z-10 mt-2 w-full">
+            <TechText
+              text={t.hero.title}
+              align="left"
+              fontSize={48}
+              fontWeight={400}
+              letterSpacing={0.04}
+              strokeWidth={1}
+              dashLength={3}
+              dashGap={2}
+              bleed={{ x: 80, y: 110 }}
+              accentColor="#2b7fff"
+              intro="type"
+              introDuration={0.65}
+              sweep={false}
+              className="font-serif-sc h-16 sm:h-20"
+            />
           </h1>
 
           <p
-            className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base animate-blur-in"
-            style={{ "--blur-delay": "0.6s" } as React.CSSProperties}
+            className="mt-1.5 max-w-md text-sm leading-6 text-pretty text-muted-foreground sm:max-w-xl sm:text-base animate-blur-in"
+            style={{ "--blur-delay": "0.35s" } as React.CSSProperties}
           >
             {t.hero.description}
           </p>
-
-          <div
-            className="mt-6 flex flex-wrap items-center justify-center gap-3 animate-blur-in md:justify-start"
-            style={{ "--blur-delay": "0.85s" } as React.CSSProperties}
-          >
-            <ShimmerButton
-              href="#about"
-              background="var(--primary)"
-              shimmerColor="var(--ring)"
-              borderRadius="9999px"
-              className="min-h-9 px-5 py-2 text-primary-foreground"
-            >
-              {t.hero.ctaAbout}
-            </ShimmerButton>
-          </div>
         </div>
 
         <div
-          className="w-full min-w-0 animate-blur-in"
-          style={{ "--blur-delay": "1.1s" } as React.CSSProperties}
+          className="flex shrink-0 items-center animate-blur-in"
+          style={{ "--blur-delay": "0.5s" } as React.CSSProperties}
         >
-          <TiltCard className="mx-auto w-full max-w-[26rem]">
-            <Terminal
-              sequence={false}
-              className="cursor-spotlight bg-card text-sm shadow-lg [&_code]:font-mono [&_pre]:font-mono"
-            >
-              {LINES.map((line, i) =>
-                line.kind === "cmd" ? (
-                  <div key={i} className="flex gap-2">
-                    <span className="text-ring">❯</span>
-                    <span>{line.text}</span>
-                  </div>
-                ) : (
-                  <div key={i} className="text-muted-foreground">
-                    {line.text}
-                  </div>
-                ),
-              )}
-            </Terminal>
-          </TiltCard>
+          <ShimmerButton
+            href="#about"
+            background="var(--primary)"
+            shimmerColor="var(--ring)"
+            borderRadius="9999px"
+            className="min-h-10 px-5 py-2 text-primary-foreground"
+            onClick={(event) => {
+              event.preventDefault();
+              document.getElementById("about")?.scrollIntoView({
+                behavior: scrollBehavior(),
+                block: "start",
+              });
+            }}
+          >
+            {t.hero.ctaAbout}
+          </ShimmerButton>
         </div>
       </div>
     </section>

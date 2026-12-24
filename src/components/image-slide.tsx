@@ -3,6 +3,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState, type Ref } from "react";
 
+import { cn } from "@/lib/utils";
+
 const decodedImages = new Map<string, Promise<void>>();
 
 function prepareImage(src: string) {
@@ -26,7 +28,7 @@ const variants = {
 };
 
 /** Shared directional transition for portfolio and project preview dialogs. */
-export function ImageSlide({ src, alt, direction, sources = [], imageRef }: { src: string; alt: string; direction: number; sources?: string[]; imageRef?: Ref<HTMLImageElement> }) {
+export function ImageSlide({ src, alt, direction, sources = [], imageRef, className }: { src: string; alt: string; direction: number; sources?: string[]; imageRef?: Ref<HTMLImageElement>; className?: string }) {
   const reducedMotion = useReducedMotion();
   const [displayed, setDisplayed] = useState({ src, alt, direction });
 
@@ -45,7 +47,7 @@ export function ImageSlide({ src, alt, direction, sources = [], imageRef }: { sr
   }, [sources]);
 
   return (
-    <div className="relative h-[55dvh] w-full min-w-0 overflow-hidden" data-image-viewport>
+    <div className={cn("relative h-[55dvh] w-full min-w-0 overflow-hidden", className)} data-image-viewport>
       <AnimatePresence initial={false} custom={displayed.direction}>
         <motion.div
           key={displayed.src}
@@ -60,7 +62,7 @@ export function ImageSlide({ src, alt, direction, sources = [], imageRef }: { sr
         >
           {/* The whole viewport moves, rather than the narrower image itself. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img ref={imageRef} src={displayed.src} alt={displayed.alt} className="block min-h-0 max-h-full w-auto max-w-full rounded-md object-contain shadow-md" />
+          <img ref={imageRef} src={displayed.src} alt={displayed.alt} className="block min-h-0 max-h-full w-auto max-w-full rounded-xl object-contain shadow-2xl ring-1 ring-foreground/10" />
         </motion.div>
       </AnimatePresence>
     </div>

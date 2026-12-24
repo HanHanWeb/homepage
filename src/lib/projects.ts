@@ -30,8 +30,8 @@ export const PROJECTS: Project[] = [
     url: "https://nextstep.org.cn/",
     tagZh: "开发",
     tagEn: "dev",
-    descZh: "NextStep 官方网站，展示大会主题、时间地点与活动预约入口。",
-    descEn: "The official NextStep website, presenting the event theme, date and venue, and registration entry.",
+    descZh: "NextStep 黑客松官方网站，面向年轻创造者，呈现赛事理念、参赛权益与活动预约。",
+    descEn: "Official site for NextStep Hackathon for young makers, presenting the vision, hacker perks, and spot reservation.",
     images: [
       {
         src: "/project-nextstep-home.webp",
@@ -47,8 +47,8 @@ export const PROJECTS: Project[] = [
     url: "https://portal.nextstep.org.cn/",
     tagZh: "开发",
     tagEn: "dev",
-    descZh: "面向选手与组委会的 NextStep 门户，提供选手总览、个人中心与赛事管理入口。",
-    descEn: "The NextStep portal for participants and organizers, with contestant overview, personal center, and event management.",
+    descZh: "NextStep 黑客松参赛与管理门户，支持选手报名、自由组队、作品提交与赛事管理。",
+    descEn: "The NextStep Hackathon portal for makers and organizers, supporting registration, team formation, submissions, and management.",
     images: [
       {
         src: "/project-nextstep-portal.webp",

@@ -68,6 +68,13 @@ const TOOLS: Array<{ name: string; icon?: SimpleIcon | BrandIconDef }> = [
   { name: "WorkBuddy", icon: siCodebuddy },
 ];
 
+const ABOUT_HIGHLIGHTS = [
+  { text: "NextStep 黑客松", className: "nextstep-gradient-text" },
+  { text: "NextStep Hackathon", className: "nextstep-gradient-text" },
+  { text: "界面生态", className: "intereco-accent-text" },
+  { text: "Intereco", className: "intereco-accent-text" },
+] as const;
+
 export function About() {
   const { t } = useLanguage();
   return (
@@ -81,7 +88,8 @@ export function About() {
           <div className="space-y-2.5">
             <ScrollTextReveal
               className="max-w-3xl text-xl leading-relaxed tracking-tight sm:text-2xl"
-              lines={[t.about.lead, t.about.designNote, t.about.roles]}
+              lines={[t.about.lead, t.about.roles]}
+              highlights={ABOUT_HIGHLIGHTS}
             />
             <dl className="mt-6 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4 sm:gap-x-12">
               {t.about.facts.map((fact) => (

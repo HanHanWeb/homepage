@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Han — Student · Developer · Designer",
   description:
-    "一名学生、开发者与设计师。喜欢用设计把事情做得简洁、好用又好看，目前主要探索 Web 开发与 AI 应用。",
+    "一名学生、开发者与设计师。目前主要探索 Web 开发与 AI 应用。",
   openGraph: {
     type: "website",
     siteName: "Han",

@@ -1,45 +1,108 @@
 "use client";
 
-import { Menu, Monitor, Moon, Search, SlidersHorizontal, Sun } from "@/components/animated-icons";
+import { Menu, Monitor, Moon, Search, Sun, XIcon } from "@/components/animated-icons";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useLanguage } from "@/components/language-provider";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import OptionWheel from "@/components/ui/option-wheel";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
-import { cn } from "@/lib/utils";
+import { cn, scrollBehavior } from "@/lib/utils";
 
-const navLink = "inline-flex min-h-9 items-center justify-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted/60 hover:text-foreground hover:backdrop-blur-[12px] focus-visible:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:backdrop-blur-[12px] aria-[current=page]:bg-muted/70 aria-[current=page]:text-foreground aria-[current=page]:backdrop-blur-[12px] motion-reduce:transition-none";
+const navLink = "inline-flex min-h-9 items-center justify-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-[color,background-color,border-color,box-shadow] duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
 const navOffset = "0.5rem";
 const navHeight = "3.5rem";
 const navBlurHeight = `calc(${navOffset} + max(10vh, ${navHeight} + 1.5rem) + 0.5rem)`;
 const settingsRow = "flex min-h-11 items-center justify-between gap-3 px-2.5 py-1";
 const settingsSegments = "flex shrink-0 items-center gap-0.5 rounded-full bg-muted p-0.5";
-const settingsOption = "h-8 cursor-pointer justify-center rounded-full border border-transparent py-0 text-sm font-normal text-muted-foreground data-[state=checked]:border-border data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-xs sm:h-7 [&_[data-slot=dropdown-menu-radio-item-indicator]]:hidden";
 
 export function HomeNav({ menu }: { menu?: ReactNode }) {
   const { locale, t, setLocale } = useLanguage();
   const { theme, setTheme } = useTheme();
   const zh = locale === "zh";
   const pathname = usePathname();
+  const router = useRouter();
+  const reducedMotion = useReducedMotion();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeMenuRef = useRef<HTMLButtonElement | null>(null);
+  const wasMenuOpenRef = useRef(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
   const items = [
     { href: "/", label: zh ? "首页" : "Home" },
     { href: "/projects", label: t.projects.title },
     { href: "/friends", label: t.friends.title },
   ];
+  const sections = useMemo(
+    () => [
+      { id: "about", label: t.about.title },
+      { id: "focus", label: t.services.title },
+      { id: "contributions", label: t.contributions.title },
+      { id: "contact", label: t.contact.title },
+    ] as const,
+    [t.about.title, t.services.title, t.contributions.title, t.contact.title]
+  );
+  const sectionLabels = useMemo(() => sections.map((s) => s.label), [sections]);
+  const themeOptions = [
+    { value: "light", icon: Sun, label: zh ? "浅色" : "Light" },
+    { value: "dark", icon: Moon, label: zh ? "深色" : "Dark" },
+    { value: "system", icon: Monitor, label: zh ? "跟随系统" : "System" },
+  ] as const;
   const isActive = (href: string) => href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      if (wasMenuOpenRef.current) {
+        wasMenuOpenRef.current = false;
+        menuTriggerRef.current?.focus();
+      }
+      return;
+    }
+
+    wasMenuOpenRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusFrame = requestAnimationFrame(() => closeMenuRef.current?.focus());
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const jumpToSection = (index: number) => {
+    const section = sections[index];
+    if (!section) return;
+    document.body.style.overflow = "";
+    setMenuOpen(false);
+    if (pathname === "/") {
+      requestAnimationFrame(() => {
+        document.getElementById(section.id)?.scrollIntoView({
+          behavior: scrollBehavior(),
+          block: "start",
+        });
+      });
+    } else {
+      router.push(`/#${section.id}`);
+    }
+  };
 
   return (
     <>
@@ -53,12 +116,20 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
               <Image src="/icon.png" alt="" width={28} height={28} className="size-7 rounded-full object-cover" />
               Han
             </Link>
-            <div className="hidden items-center gap-1 sm:flex">
-              {items.map((item) => (
-                <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={navLink}>
-                  {item.label}
-                </Link>
-              ))}
+            <div className="hidden items-center gap-1 md:flex">
+              {items.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(navLink, active ? "nav-glass text-foreground" : "nav-pill")}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -67,66 +138,144 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
               <span className="hidden sm:inline">{zh ? "搜索" : "Search"}</span>
               <kbd aria-hidden className="ml-auto hidden pl-1 font-sans text-xs text-muted-foreground/70 sm:inline-flex">Ctrl K</kbd>
             </button>
-              <DropdownMenu>
-                <DropdownMenuTrigger className="flex size-9 shrink-0 items-center justify-center rounded-full nav-glass text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <Menu aria-hidden className="size-[18px] sm:hidden" />
-                  <SlidersHorizontal aria-hidden className="hidden size-[18px] sm:block" />
-                  <span className="sr-only sm:hidden">{zh ? "导航与设置" : "Navigation and settings"}</span>
-                  <span className="sr-only hidden sm:block">{zh ? "外观与语言设置" : "Appearance and language settings"}</span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={12}
-                  collisionPadding={12}
-                  className="w-[min(22rem,calc(100vw-1.5rem))] min-w-0 rounded-2xl border border-border bg-popover p-1.5 shadow-lg ring-0"
-                >
-                  <DropdownMenuGroup aria-label={zh ? "快速导航" : "Quick navigation"} className="space-y-0.5 border-b border-border/70 pb-1.5 sm:hidden">
-                    {items.map((item) => (
-                      <DropdownMenuItem key={item.href} asChild>
-                        <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="min-h-10 rounded-lg px-2.5 aria-[current=page]:bg-muted aria-[current=page]:font-medium">{item.label}</Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuGroup>
-                  <div className={cn(settingsRow, "border-b border-border/70")}>
-                    <DropdownMenuLabel className="p-0 text-sm font-normal">{zh ? "外观" : "Appearance"}</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup
-                      aria-label={zh ? "外观" : "Appearance"}
-                      value={theme ?? "system"}
-                      onValueChange={setTheme}
-                      className={settingsSegments}
-                    >
-                      {[
-                        { value: "light", icon: Sun, label: zh ? "浅色" : "Light" },
-                        { value: "dark", icon: Moon, label: zh ? "深色" : "Dark" },
-                        { value: "system", icon: Monitor, label: zh ? "跟随系统" : "System" },
-                      ].map((option) => (
-                        <DropdownMenuRadioItem
-                          key={option.value}
-                          value={option.value}
-                          aria-label={option.label}
-                          title={option.label}
-                          onSelect={(event) => event.preventDefault()}
-                          className={cn(settingsOption, "size-8 px-0 sm:size-7")}
-                        >
-                          <option.icon aria-hidden />
-                        </DropdownMenuRadioItem>
-                      ))}
-                    </DropdownMenuRadioGroup>
-                  </div>
-                  <div className={settingsRow}>
-                    <DropdownMenuLabel className="p-0 text-sm font-normal">{zh ? "语言" : "Language"}</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup aria-label={zh ? "语言" : "Language"} value={locale} onValueChange={(value) => {
-                      if (value === "zh" || value === "en") setLocale(value);
-                    }} className={settingsSegments}>
-                      <DropdownMenuRadioItem value="zh" onSelect={(event) => event.preventDefault()} className={cn(settingsOption, "px-3")}>中文</DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="en" onSelect={(event) => event.preventDefault()} className={cn(settingsOption, "px-3")}>English</DropdownMenuRadioItem>
-                    </DropdownMenuRadioGroup>
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <button
+              ref={menuTriggerRef}
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="fullscreen-menu"
+              aria-label={zh ? "打开导航菜单" : "Open navigation menu"}
+              onClick={() => setMenuOpen(true)}
+              className="flex size-9 shrink-0 items-center justify-center rounded-full nav-glass text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Menu aria-hidden className="size-[18px]" />
+            </button>
           </div>
         </nav>
       </header>
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="fullscreen-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label={zh ? "全屏导航菜单" : "Navigation menu"}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.2, ease: "easeOut" }}
+            className="fixed inset-0 z-[60] flex flex-col bg-background/95 backdrop-blur-2xl"
+          >
+            <div style={{ paddingTop: navOffset }}>
+              <div style={{ height: navHeight }} className="site-container flex items-center justify-between gap-2 md:gap-4">
+                <div className="flex min-w-0 items-center gap-3 md:gap-6 lg:gap-10">
+                  <Link
+                    href="/"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-md text-lg font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Image src="/icon.png" alt="" width={28} height={28} className="size-7 rounded-full object-cover" />
+                    Han
+                  </Link>
+                  <div className="flex items-center gap-0.5 md:gap-1">
+                    {items.map((item) => {
+                      const active = isActive(item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setMenuOpen(false)}
+                          className={cn(navLink, "px-2.5 md:px-4", active ? "nav-glass text-foreground" : "nav-pill")}
+                        >
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+                <button
+                  ref={closeMenuRef}
+                  type="button"
+                  aria-label={zh ? "关闭导航菜单" : "Close navigation menu"}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full nav-glass text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <XIcon aria-hidden className="size-[18px]" />
+                </button>
+              </div>
+            </div>
+
+            <div className="site-container flex min-h-0 flex-1 flex-col justify-center py-4">
+              <div className="h-[min(360px,52dvh)] w-full md:h-[min(460px,58dvh)]">
+                <OptionWheel
+                  items={sectionLabels}
+                  defaultSelected={1}
+                  textColor="var(--muted-foreground)"
+                  activeColor="var(--foreground)"
+                  side="left"
+                  fontSize={isDesktop ? 3 : 2}
+                  inset={isDesktop ? 80 : 24}
+                  onSelect={jumpToSection}
+                />
+              </div>
+            </div>
+
+            <div className="site-container border-t border-border/70 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex md:items-center md:justify-between md:gap-8">
+              <div className={cn(settingsRow, "px-0")}>
+                <span className="text-sm font-normal">{zh ? "外观" : "Appearance"}</span>
+                <div role="radiogroup" aria-label={zh ? "外观" : "Appearance"} className={settingsSegments}>
+                  {themeOptions.map((option) => {
+                    const checked = (theme ?? "system") === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={checked}
+                        aria-label={option.label}
+                        title={option.label}
+                        onClick={() => setTheme(option.value)}
+                        className={cn(
+                          "inline-flex size-8 items-center justify-center rounded-full border border-transparent text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          checked && "border-border bg-background text-foreground shadow-xs"
+                        )}
+                      >
+                        <option.icon aria-hidden className="size-4" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className={cn(settingsRow, "px-0")}>
+                <span className="text-sm font-normal">{zh ? "语言" : "Language"}</span>
+                <div role="radiogroup" aria-label={zh ? "语言" : "Language"} className={settingsSegments}>
+                  {([
+                    { value: "zh", label: "中文" },
+                    { value: "en", label: "English" },
+                  ] as const).map((option) => {
+                    const checked = locale === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={checked}
+                        onClick={() => setLocale(option.value)}
+                        className={cn(
+                          "inline-flex h-8 items-center justify-center rounded-full border border-transparent px-3 text-sm font-normal text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          checked && "border-border bg-background text-foreground shadow-xs"
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {menu && <div className="fixed bottom-6 left-6 z-40 lg:hidden">{menu}</div>}
     </>
   );

@@ -1,19 +1,15 @@
 "use client";
 
-import { ArrowUpRight, ChevronLeft, ChevronRight, Code2, GithubIcon, XIcon } from "@/components/animated-icons";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Dialog as DialogPrimitive } from "radix-ui";
+import { ArrowUpRight, Code2, GithubIcon } from "@/components/animated-icons";
+import { useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 
 import { FilterTabs } from "@/components/filter-tabs";
+import { GalleryLightbox } from "@/components/gallery-lightbox";
 import { useLanguage } from "@/components/language-provider";
-import { ImageSlide } from "@/components/image-slide";
 import { ProjectTestimonials } from "@/components/project-testimonials";
-import { ScrollTextReveal } from "@/components/scroll-text-reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useImageFlight } from "@/lib/use-image-flight";
 import { cn } from "@/lib/utils";
 import { FEATURED_PROJECT, PROJECTS, type Project } from "@/lib/projects";
@@ -52,6 +48,7 @@ function ProjectLinks({ project, en }: { project: Project; en: boolean }) {
   const isGitHub = project.url?.startsWith("https://github.com/");
   const githubUrl = project.githubUrl ?? (isGitHub ? project.url : undefined);
   const websiteUrl = isGitHub ? undefined : project.url;
+  if (!githubUrl && !websiteUrl) return null;
   return (
     <div className="flex shrink-0 items-center gap-2">
       {githubUrl && (
@@ -62,7 +59,6 @@ function ProjectLinks({ project, en }: { project: Project; en: boolean }) {
       {websiteUrl && (
         <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="cursor-spotlight inline-flex min-h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-xs transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{en ? "Visit" : "访问"}<ArrowUpRight aria-hidden className="size-3.5" /></a>
       )}
-      {!githubUrl && !websiteUrl && <span className="text-xs text-muted-foreground">{en ? "Archived" : "已归档"}</span>}
     </div>
   );
 }
@@ -97,7 +93,6 @@ export function Projects() {
   const activeCount = PROJECTS.filter((project) => project.status === "active").length;
   const archiveCount = PROJECTS.length - activeCount;
   const visible = PROJECTS.filter((project) => filter === "all" || (project.status === "archived") === (filter === "archive"));
-  const selectedShot = selected?.images?.[shotIndex];
 
 
   const openProject = (project: Project, button: HTMLButtonElement) => {
@@ -121,10 +116,6 @@ export function Projects() {
   return (
     <section id="projects" className="min-w-0 pb-8">
       <SectionHeading title={t.projects.title} tag="#PROJECTS" level={1} />
-      <ScrollTextReveal
-        className="scroll-text-reveal-from-top mt-6 max-w-lg text-xl leading-relaxed tracking-tight sm:text-2xl"
-        lines={en ? ["Ideas, brought to life."] : ["把想法，做成可以使用的东西。"]}
-      />
 
       {SHOW_FEATURED_PROJECT && (
       <article className="mt-7 overflow-hidden rounded-xl border border-border/60 bg-muted/40 sm:mt-10">
@@ -165,7 +156,7 @@ export function Projects() {
       </article>
       )}
 
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
+      <div className={cn(SHOW_FEATURED_PROJECT ? "mt-12" : "mt-4", "flex flex-wrap items-center justify-between gap-4")}>
         <FilterTabs
           ariaLabel={en ? "Project collection" : "项目分类"}
           value={filter}
@@ -199,79 +190,38 @@ export function Projects() {
                 </div>
                 <p className="mt-2 px-1 text-sm leading-6 text-muted-foreground">{en ? project.descEn : project.descZh}</p>
               </button>
-              <div className="mt-5 flex min-h-8 items-center justify-end gap-2 border-t border-border/50 px-1 pt-3">
-
-                <ProjectLinks project={project} en={en} />
-              </div>
+              {(project.url || project.githubUrl) && (
+                <div className="mt-4 flex min-h-8 items-center justify-end gap-2 px-1">
+                  <ProjectLinks project={project} en={en} />
+                </div>
+              )}
             </article>
           );
         })}
       </div>
 
-      <DialogPrimitive.Root open={open} onOpenChange={(next) => { if (!next) closeProject(); }}>
-        <AnimatePresence onExitComplete={() => setSelected(null)}>
-          {open && selected && (
-            <DialogPrimitive.Portal key="project-dialog" forceMount>
-              <DialogPrimitive.Overlay asChild forceMount>
-                <motion.div
-                  className="fixed inset-0 isolate z-50 bg-black/30 supports-backdrop-filter:backdrop-blur-sm"
-                  initial={reducedMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reducedMotion ? 0 : 0.22, ease: "easeOut" }}
-                />
-              </DialogPrimitive.Overlay>
-              <DialogPrimitive.Content asChild forceMount onCloseAutoFocus={(event) => { event.preventDefault(); trigger.current?.focus(); }}>
-                <motion.div
-                  className="fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-full max-w-[calc(100%-2rem)] min-w-0 -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-4xl"
-                  initial={reducedMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, transition: { duration: reducedMotion ? 0 : 0.2, ease: [0.4, 0, 1, 1] } }}
-                  transition={{ duration: reducedMotion ? 0 : 0.18, ease: "easeOut" }}
-                >
-                  <motion.div
-                    initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: reducedMotion ? 0 : 0.1, duration: reducedMotion ? 0 : 0.24, ease: "easeOut" }}
-                  >
-                    <DialogHeader className="shrink-0 pr-8"><DialogTitle>{en ? selected?.nameEn : selected?.name}</DialogTitle><DialogDescription>{en ? selected?.descEn : selected?.descZh}</DialogDescription></DialogHeader>
-                  </motion.div>
-                  {selectedShot && <div className="flex min-h-0 flex-1 items-center justify-center rounded-lg border bg-muted/40 p-4">
-                    <div className={cn("flex w-full items-center justify-center", revealed ? "visible" : "invisible")}>
-                      <ImageSlide src={selectedShot.src} alt={en ? selectedShot.altEn : selectedShot.altZh} direction={slideDirection} sources={selected?.images?.map((image) => image.src)} imageRef={dialogImage} />
-                    </div>
-                  </div>}
-                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-                    {selected && <ProjectLinks project={selected} en={en} />}
-                    {selected?.images && selected.images.length > 1 && <div className="flex items-center gap-2"><Button variant="outline" size="icon" aria-label={en ? "Previous image" : "上一张"} onClick={() => { setSlideDirection(-1); setShotIndex((index) => (index - 1 + selected.images!.length) % selected.images!.length); }}><ChevronLeft aria-hidden /></Button><span className="min-w-10 text-center text-xs text-muted-foreground">{shotIndex + 1} / {selected.images.length}</span><Button variant="outline" size="icon" aria-label={en ? "Next image" : "下一张"} onClick={() => { setSlideDirection(1); setShotIndex((index) => (index + 1) % selected.images!.length); }}><ChevronRight aria-hidden /></Button></div>}
-                  </div>
-                  <DialogPrimitive.Close asChild>
-                    <Button variant="ghost" className="absolute top-2 right-2" size="icon-sm">
-                      <XIcon />
-                      <span className="sr-only">Close</span>
-                    </Button>
-                  </DialogPrimitive.Close>
-                </motion.div>
-              </DialogPrimitive.Content>
-              {flight && (
-                <motion.img
-                  key="project-flight"
-                  src={flight.src}
-                  alt=""
-                  aria-hidden
-                  draggable={false}
-                  className="pointer-events-none fixed z-[60] rounded-md object-contain shadow-lg"
-                  style={{ left: flight.to.left, top: flight.to.top, width: flight.to.width, height: flight.to.height, transformOrigin: "top left" }}
-                  initial={{ x: flight.from.left - flight.to.left, y: flight.from.top - flight.to.top, scale: flight.from.width / flight.to.width }}
-                  animate={{ x: 0, y: 0, scale: 1 }}
-                  transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
-                  onAnimationComplete={() => { settleFlight(); }}
-                />
-              )}
-            </DialogPrimitive.Portal>
-          )}
-        </AnimatePresence>
-      </DialogPrimitive.Root>
+      <GalleryLightbox
+        open={open && selected !== null}
+        onClose={closeProject}
+        onExitComplete={() => setSelected(null)}
+        title={selected ? (en ? selected.nameEn : selected.name) : ""}
+        subtitle={selected ? (en ? selected.descEn : selected.descZh) : undefined}
+        badge={selected ? (selected.status === "archived" && en ? "Archive" : en ? selected.tagEn : selected.tagZh) : undefined}
+        images={selected?.images?.map((img) => ({ src: img.src, alt: en ? img.altEn : img.altZh })) ?? []}
+        index={shotIndex}
+        direction={slideDirection}
+        onSelectIndex={(nextIndex, dir) => {
+          setSlideDirection(dir);
+          setShotIndex(nextIndex);
+        }}
+        actions={selected ? <ProjectLinks project={selected} en={en} /> : undefined}
+        imageRef={dialogImage}
+        triggerRef={trigger}
+        flight={flight}
+        revealed={revealed}
+        onFlightComplete={settleFlight}
+        en={en}
+      />
     </section>
   );
 }

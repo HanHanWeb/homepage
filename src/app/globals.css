@@ -125,6 +125,12 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: #2b7fff;
+  /* 贡献热力图色阶：由主题色与表面色混合，主题色变更时自动跟随 */
+  --contribution-0: color-mix(in oklab, var(--ring) 8%, #ffffff);
+  --contribution-1: color-mix(in oklab, var(--ring) 30%, #ffffff);
+  --contribution-2: color-mix(in oklab, var(--ring) 55%, #ffffff);
+  --contribution-3: color-mix(in oklab, var(--ring) 78%, #ffffff);
+  --contribution-4: var(--ring);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -169,6 +175,11 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: #2b7fff;
+  --contribution-0: color-mix(in oklab, var(--ring) 10%, #161b22);
+  --contribution-1: color-mix(in oklab, var(--ring) 32%, #161b22);
+  --contribution-2: color-mix(in oklab, var(--ring) 55%, #161b22);
+  --contribution-3: color-mix(in oklab, var(--ring) 78%, #161b22);
+  --contribution-4: var(--ring);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -217,6 +228,7 @@
 html {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* 旧版 Edge/IE */
+  overflow-x: clip; /* 阻止 body 的 overflow 传播到视口，避免横向滚动 */
 }
 html::-webkit-scrollbar {
   display: none;
@@ -262,16 +274,6 @@ html::-webkit-scrollbar {
   will-change: opacity, filter, transform;
 }
 
-/* 含 backdrop-filter 的元素祖先只使用 opacity 淡入，避免创建 backdrop root。 */
-@keyframes dock-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* 标题逐字符浮现：合成器驱动的纯 CSS 实现，避免起点掉帧 */
 @keyframes char-float-in-tf {
   from {
@@ -307,15 +309,9 @@ html::-webkit-scrollbar {
   animation-delay: var(--char-delay, 0s), var(--char-delay, 0s);
 }
 
-.animate-dock-in {
-  animation: dock-in 0.5s ease-out backwards;
-  animation-delay: var(--blur-delay, 0s);
-}
-
 /* 开启「减少动态效果」时，入场动画直接呈现最终状态 */
 @media (prefers-reduced-motion: reduce) {
-  .animate-blur-in,
-  .animate-dock-in {
+  .animate-blur-in {
     animation: none;
     will-change: auto;
   }
@@ -401,59 +397,6 @@ html::-webkit-scrollbar {
   }
 }
 
-/* A tilted gallery plane with alternating, seamless vertical tracks. */
-.marquee-viewport {
-  position: relative;
-  height: clamp(320px, 65vw, 440px);
-  overflow: hidden;
-  perspective: 1000px;
-  isolation: isolate;
-}
-
-.marquee-viewport::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--card), transparent 18%, transparent 82%, var(--card));
-}
-
-.marquee-plane {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  width: max(135%, 680px);
-  height: 900px;
-  transform: translate(-50%, -50%) rotateX(50deg) rotateY(0deg) rotateZ(-35deg);
-}
-
-.marquee-column { min-width: 0; }
-.marquee-column:nth-child(2) { margin-top: -100px; }
-.marquee-track { animation: gallery-marquee var(--marquee-duration) linear infinite; }
-.marquee-column:nth-child(2) .marquee-track { animation-direction: reverse; }
-.marquee-copy { display: grid; gap: 16px; padding-bottom: 16px; }
-.marquee-image { aspect-ratio: 4 / 3; cursor: zoom-in; }
-
-/* Hover and restored image focus must not stop continuous playback. */
-.marquee-gallery[data-paused="true"] .marquee-track { animation-play-state: paused; }
-
-@keyframes gallery-marquee {
-  from { transform: translateY(calc(-100% / 3)); }
-  to { transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-viewport { height: auto; overflow: visible; perspective: none; }
-  .marquee-viewport::after, .marquee-control, .marquee-copy[aria-hidden="true"] { display: none; }
-  .marquee-plane { position: static; width: auto; height: auto; transform: none; gap: 10px; padding: 10px; }
-  .marquee-column:nth-child(2) { margin-top: 0; }
-  .marquee-track { animation: none; }
-  .marquee-copy { gap: 10px; padding: 0; }
-}
-
 @property --text-reveal-progress {
   syntax: "<number>";
   inherits: true;
@@ -467,14 +410,14 @@ html::-webkit-scrollbar {
       animation-timeline: view(block 42% 20%);
     }
 
-    .scroll-text-reveal-from-top {
-      animation-timeline: scroll(root block);
-      animation-range: 0px 5rem;
+    .scroll-text-reveal .scroll-text-reveal-word {
+      --word-progress: clamp(0, var(--text-reveal-progress) - var(--text-reveal-index), 1);
+      color: color-mix(in srgb, var(--reveal-color, var(--foreground)) calc(45% + 55% * var(--word-progress)), transparent);
     }
 
-    .scroll-text-reveal-word {
-      --word-progress: clamp(0, var(--text-reveal-progress) - var(--text-reveal-index), 1);
-      color: color-mix(in srgb, var(--foreground) calc(45% + 55% * var(--word-progress)), transparent);
+    .scroll-text-reveal .scroll-text-reveal-word.nextstep-gradient-text {
+      color: transparent;
+      opacity: calc(0.45 + 0.55 * var(--word-progress));
     }
 
     @keyframes scroll-text-reveal {
@@ -539,11 +482,11 @@ html::-webkit-scrollbar {
   .cursor-spotlight::after {
     content: "";
     position: absolute;
-    /* `inset: 0` resolves against the padding box, so on a bordered card the
-       pseudo element sat 1px inside while still inheriting the outer radius —
-       that mismatch is what produced a second, slightly flatter arc at the
-       corners. Overhang by the border width so both boxes share one radius. */
-    inset: -1px;
+    /* The containing block is the padding box, so the pseudo elements start
+       inside the border. `--spotlight-inset` is set per element to the negative
+       border widths, keeping the glow and its ring on the real element edge
+       (0 on unbordered elements, so nothing hangs outside them). */
+    inset: var(--spotlight-inset, 0px);
     z-index: 2;
     border-radius: inherit;
     pointer-events: none;
@@ -579,20 +522,31 @@ html::-webkit-scrollbar {
   }
 }
 
-/* A frosted surface remains visible over the empty hero, before scrolling. */
+/* 导航与浮层控件毛玻璃材质：中性灰半透明遮罩 + 高斯模糊 + 细描边与微颗粒质感 */
 .nav-glass {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  border: 1px solid oklch(0 0 0 / 9%);
   background: linear-gradient(135deg,
-    oklch(from var(--background) l c h / 72%),
-    oklch(from var(--muted) l c h / 82%));
+    oklch(0.95 0 0 / 60%),
+    oklch(0.91 0 0 / 48%));
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
   box-shadow:
-    inset 0 1px 0 oklch(from var(--foreground) l c h / 5%),
-    inset 0 -1px 0 oklch(from var(--foreground) l c h / 3%),
-    0 1px 3px oklch(from var(--foreground) l c h / 4%);
+    inset 0 1px 0 oklch(1 0 0 / 70%),
+    inset 0 -1px 0 oklch(0 0 0 / 5%),
+    0 2px 10px oklch(0 0 0 / 6%);
+}
+.dark .nav-glass {
+  border-color: oklch(1 0 0 / 14%);
+  background: linear-gradient(135deg,
+    oklch(0.26 0 0 / 52%),
+    oklch(0.20 0 0 / 44%));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 16%),
+    inset 0 -1px 0 oklch(0 0 0 / 28%),
+    0 4px 16px oklch(0 0 0 / 26%);
 }
 .nav-glass::before {
   content: "";
@@ -600,9 +554,67 @@ html::-webkit-scrollbar {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' opacity='.4' d='M0 0h120v120H0z'/%3E%3C/svg%3E");
-  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' opacity='.45' d='M0 0h120v120H0z'/%3E%3C/svg%3E");
+  opacity: 0.12;
 }
 .nav-glass:hover {
-  background-color: oklch(from var(--muted) l c h / 45%);
+  border-color: oklch(0 0 0 / 13%);
+  background: linear-gradient(135deg,
+    oklch(0.93 0 0 / 72%),
+    oklch(0.89 0 0 / 60%));
+}
+.dark .nav-glass:hover {
+  border-color: oklch(1 0 0 / 22%);
+  background: linear-gradient(135deg,
+    oklch(0.30 0 0 / 62%),
+    oklch(0.24 0 0 / 54%));
+}
+
+.nav-pill {
+  border: 1px solid transparent;
+}
+.nav-pill:hover,
+.nav-pill:focus-visible {
+  border-color: oklch(0 0 0 / 8%);
+  background: oklch(0.93 0 0 / 48%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.dark .nav-pill:hover,
+.dark .nav-pill:focus-visible {
+  border-color: oklch(1 0 0 / 11%);
+  background: oklch(0.24 0 0 / 40%);
+}
+
+/* 关于板块品牌词高亮：NextStep 动态橙渐变 & 界面生态品牌蓝 */
+@keyframes nextstep-gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.nextstep-gradient-text {
+  background-image: linear-gradient(
+    90deg,
+    #f06414 0%,
+    #ff9a3c 35%,
+    #e03e09 68%,
+    #f06414 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nextstep-gradient-shift 4.5s ease-in-out infinite;
+}
+
+.intereco-accent-text {
+  --reveal-color: #38b6ff;
+  color: #38b6ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nextstep-gradient-text {
+    animation: none;
+  }
 }

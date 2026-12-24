@@ -1,6 +1,8 @@
 "use client";
 
 import { Menu, Monitor, Moon, Search, Sun, XIcon } from "@/components/animated-icons";
+import type { KubaiIconComponent } from "kubai-icons-react";
+import { Clock, Contact, Focus, ScanUser } from "kubai-icons-react/line";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +23,46 @@ const settingsRow = "flex min-h-11 items-center justify-between gap-3 px-2.5 py-
 const settingsSegments = "flex shrink-0 items-center gap-0.5 rounded-full bg-muted p-0.5";
 const wheelEdgeMask =
   "linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.15) 4%, rgb(0 0 0 / 0.5) 9%, rgb(0 0 0 / 0.85) 14%, black 20%, black 80%, rgb(0 0 0 / 0.85) 86%, rgb(0 0 0 / 0.5) 91%, rgb(0 0 0 / 0.15) 96%, transparent 100%)";
+const wheelIconVariants = {
+  enter: (dir: number) => ({ opacity: 0, y: dir * 18, scale: 0.92, filter: "blur(8px)" }),
+  center: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" },
+  exit: (dir: number) => ({ opacity: 0, y: dir * -18, scale: 0.92, filter: "blur(8px)" }),
+};
+
+/** 菜单对侧图标：挂载入场时自动触发一次 Kubai 原生微动效，并支持悬停重播；
+ * 颜色保持不透明、整体透明度作用于 <svg> 元素，避免路径相交处透明度叠加发亮/发暗。 */
+function MenuSectionIcon({
+  icon: Icon,
+  hovered,
+  reducedMotion,
+}: {
+  icon: KubaiIconComponent;
+  hovered: boolean;
+  reducedMotion: boolean | null;
+}) {
+  const [introPlaying, setIntroPlaying] = useState(false);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const playTimer = window.setTimeout(() => setIntroPlaying(true), 80);
+    const settleTimer = window.setTimeout(() => setIntroPlaying(false), 1350);
+    return () => {
+      window.clearTimeout(playTimer);
+      window.clearTimeout(settleTimer);
+    };
+  }, [reducedMotion]);
+
+  return (
+    <Icon
+      size={136}
+      color="currentColor"
+      strokeWidth={1.25}
+      trigger="none"
+      hover={reducedMotion ? false : introPlaying || hovered}
+      aria-hidden
+    />
+  );
+}
 
 export function HomeNav({ menu }: { menu?: ReactNode }) {
   const { locale, t, setLocale } = useLanguage();
@@ -31,6 +73,8 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
   const reducedMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [wheelState, setWheelState] = useState({ index: 1, dir: 1 });
+  const [iconHovered, setIconHovered] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const closeMenuRef = useRef<HTMLButtonElement | null>(null);
   const wasMenuOpenRef = useRef(false);
@@ -50,14 +94,15 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
   ];
   const sections = useMemo(
     () => [
-      { id: "about", label: t.about.title },
-      { id: "focus", label: t.services.title },
-      { id: "contributions", label: t.contributions.title },
-      { id: "contact", label: t.contact.title },
+      { id: "about", label: t.about.title, icon: ScanUser },
+      { id: "focus", label: t.services.title, icon: Focus },
+      { id: "contributions", label: t.contributions.title, icon: Clock },
+      { id: "contact", label: t.contact.title, icon: Contact },
     ] as const,
     [t.about.title, t.services.title, t.contributions.title, t.contact.title]
   );
   const sectionLabels = useMemo(() => sections.map((s) => s.label), [sections]);
+  const activeSection = sections[wheelState.index] ?? sections[1];
   const themeOptions = [
     { value: "light", icon: Sun, label: zh ? "浅色" : "Light" },
     { value: "dark", icon: Moon, label: zh ? "深色" : "Dark" },
@@ -146,7 +191,11 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
               aria-expanded={menuOpen}
               aria-controls="fullscreen-menu"
               aria-label={zh ? "打开导航菜单" : "Open navigation menu"}
-              onClick={() => setMenuOpen(true)}
+              onClick={() => {
+                setWheelState({ index: 1, dir: 1 });
+                setIconHovered(false);
+                setMenuOpen(true);
+              }}
               className="flex size-9 shrink-0 items-center justify-center rounded-full nav-glass text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Menu aria-hidden className="size-[18px]" />
@@ -207,9 +256,9 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
               </div>
             </div>
 
-            <div className="site-container flex min-h-0 flex-1 flex-col">
+            <div className="site-container flex min-h-0 flex-1 items-center gap-8">
               <div
-                className="relative min-h-0 w-full flex-1"
+                className="relative h-full min-h-0 min-w-0 flex-1"
                 style={{ maskImage: wheelEdgeMask, WebkitMaskImage: wheelEdgeMask }}
               >
                 <OptionWheel
@@ -220,8 +269,45 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                   side="left"
                   fontSize={isDesktop ? 3 : 2}
                   inset={isDesktop ? 80 : 24}
+                  onChange={(nextIndex) =>
+                    setWheelState((prev) => ({
+                      index: nextIndex,
+                      dir: nextIndex >= prev.index ? 1 : -1,
+                    }))
+                  }
                   onSelect={jumpToSection}
                 />
+              </div>
+              <div className="hidden shrink-0 items-center justify-center pr-8 md:flex lg:pr-16">
+                <button
+                  type="button"
+                  aria-label={activeSection.label}
+                  onPointerEnter={() => setIconHovered(true)}
+                  onPointerLeave={() => setIconHovered(false)}
+                  onFocus={() => setIconHovered(true)}
+                  onBlur={() => setIconHovered(false)}
+                  onClick={() => jumpToSection(wheelState.index)}
+                  className="group relative flex size-52 cursor-pointer items-center justify-center rounded-3xl text-[#2b7fff] transition-colors hover:text-[#4d93ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:size-60"
+                >
+                  <AnimatePresence mode="wait" custom={wheelState.dir}>
+                    <motion.span
+                      key={activeSection.id}
+                      custom={wheelState.dir}
+                      variants={reducedMotion ? undefined : wheelIconVariants}
+                      initial={reducedMotion ? { opacity: 1 } : "enter"}
+                      animate={reducedMotion ? { opacity: 1 } : "center"}
+                      exit={reducedMotion ? { opacity: 0 } : "exit"}
+                      transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="relative flex items-center justify-center"
+                    >
+                      <MenuSectionIcon
+                        icon={activeSection.icon}
+                        hovered={iconHovered}
+                        reducedMotion={reducedMotion}
+                      />
+                    </motion.span>
+                  </AnimatePresence>
+                </button>
               </div>
             </div>
 

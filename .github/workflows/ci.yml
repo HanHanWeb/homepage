@@ -26,6 +26,7 @@ jobs:
       - run: pnpm build
       - name: Deploy to 43.143.35.138
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        timeout-minutes: 10
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
@@ -33,7 +34,9 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H 43.143.35.138 >> ~/.ssh/known_hosts
+          echo "== ssh-keyscan =="
+          timeout 30 ssh-keyscan -T 10 -H 43.143.35.138 >> ~/.ssh/known_hosts
+          echo "== package =="
           cp -r public .next/standalone/
           cp -r .next/static .next/standalone/.next/
           for src in node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers; do
@@ -42,5 +45,8 @@ jobs:
             done
           done
           tar -C .next/standalone -czf homepage-release.tar.gz .
-          scp -i ~/.ssh/deploy_key -P 22 homepage-release.tar.gz ubuntu@43.143.35.138:/tmp/homepage-release.tar.gz
-          ssh -i ~/.ssh/deploy_key -p 22 ubuntu@43.143.35.138 'sudo -n /usr/local/sbin/homepage-deploy.sh'
+          echo "== upload =="
+          timeout 120 scp -v -i ~/.ssh/deploy_key -P 22 -o ConnectTimeout=15 -o BatchMode=yes homepage-release.tar.gz ubuntu@43.143.35.138:/tmp/homepage-release.tar.gz
+          echo "== activate =="
+          timeout 120 ssh -v -i ~/.ssh/deploy_key -p 22 -o ConnectTimeout=15 -o BatchMode=yes ubuntu@43.143.35.138 'sudo -n /usr/local/sbin/homepage-deploy.sh'
+          echo "== deployed =="

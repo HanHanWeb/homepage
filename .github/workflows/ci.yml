@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+env:
+  NEXT_PUBLIC_SITE_URL: http://43.143.35.138
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -21,3 +24,23 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build
+      - name: Deploy to 43.143.35.138
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H 43.143.35.138 >> ~/.ssh/known_hosts
+          cp -r public .next/standalone/
+          cp -r .next/static .next/standalone/.next/
+          for src in node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers; do
+            for dst in .next/standalone/node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers; do
+              cp -a "$src/." "$dst/" 2>/dev/null || true
+            done
+          done
+          tar -C .next/standalone -czf homepage-release.tar.gz .
+          scp -i ~/.ssh/deploy_key -P 22 homepage-release.tar.gz ubuntu@43.143.35.138:/tmp/homepage-release.tar.gz
+          ssh -i ~/.ssh/deploy_key -p 22 ubuntu@43.143.35.138 'sudo -n /usr/local/sbin/homepage-deploy.sh'

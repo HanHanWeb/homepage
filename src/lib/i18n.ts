@@ -3,7 +3,7 @@ export type Locale = "zh" | "en";
 export const dictionaries = {
   zh: {
     hero: {
-      title: "Hi, I'm Han.",
+      title: "Han",
       description:
         "一名学生、开发者与设计师。\n目前主要探索 Web 开发与 AI 应用。",
       ctaAbout: "关于",

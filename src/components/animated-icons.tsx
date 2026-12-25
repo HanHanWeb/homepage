@@ -1,17 +1,141 @@
 "use client";
 
+import type { KubaiIconComponent } from "kubai-icons-react";
+import {
+  ArrowUp as KubaiArrowUp,
+  ArrowUpRight as KubaiArrowUpRight,
+  Calendar as KubaiCalendar,
+  Check as KubaiCheck,
+  ChevronDown as KubaiChevronDown,
+  ChevronLeft as KubaiChevronLeft,
+  ChevronRight as KubaiChevronRight,
+  ChevronUp as KubaiChevronUp,
+  Clock as KubaiClock,
+  Code as KubaiCode,
+  Component as KubaiComponent,
+  Copy as KubaiCopy,
+  FileText as KubaiFileText,
+  FolderGit as KubaiFolderGit,
+  GitBranch as KubaiGitBranch,
+  ImageDown as KubaiImageDown,
+  Languages as KubaiLanguages,
+  Link2 as KubaiLink2,
+  Mail as KubaiMail,
+  Monitor as KubaiMonitor,
+  Moon as KubaiMoon,
+  Pause as KubaiPause,
+  Play as KubaiPlay,
+  QrCode as KubaiQrCode,
+  Quote as KubaiQuote,
+  Rss as KubaiRss,
+  Search as KubaiSearch,
+  Sliders as KubaiSliders,
+  Sparkles as KubaiSparkles,
+  SquarePlay as KubaiSquarePlay,
+  Sun as KubaiSun,
+  Target as KubaiTarget,
+  Terminal as KubaiTerminal,
+  Trophy as KubaiTrophy,
+  User as KubaiUser,
+  X as KubaiX,
+} from "kubai-icons-react/line";
 import { useEffect, useRef, useState, type ComponentType, type MouseEvent, type Ref, type SVGProps } from "react";
 import type { Animation, UseAnimationsProps } from "react-useanimations";
 
 import { cn } from "@/lib/utils";
 
-type IconProps = SVGProps<SVGSVGElement> & { size?: number | string };
+type IconProps = Omit<SVGProps<SVGSVGElement>, "color" | "ref"> & {
+  size?: number | string;
+  color?: string;
+};
 type AnimationLoader = () => Promise<{ default: Animation }>;
 type IconPlayer = { Player: ComponentType<UseAnimationsProps>; animation: Animation };
-const iconTriggers = "button, a, [role^='menuitem'], [cmdk-item], [data-slot='badge']";
 
-function createIcon(name: string, load?: AnimationLoader) {
-  return function AnimatedIcon({ size = 24, className, children, ...props }: IconProps) {
+const iconTriggers = "button, a, [role^='menuitem'], [role='option'], [role='radio'], [cmdk-item], [data-slot='badge']";
+
+/** 统一包装 Kubai Line 图标：绑定最近交互控件的悬停/聚焦来触发原生动效，支持减少动态效果。 */
+function createKubaiWrapper(Icon: KubaiIconComponent) {
+  return function AnimatedKubaiIcon({
+    size = 24,
+    color = "currentColor",
+    strokeWidth = 1.75,
+    className,
+    ...props
+  }: IconProps) {
+    const iconRef = useRef<SVGSVGElement>(null);
+    const [active, setActive] = useState(false);
+
+    useEffect(() => {
+      const element = iconRef.current;
+      if (!element) return;
+
+      const trigger = element.closest(iconTriggers) ?? element;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let hovered = false;
+      let focused = false;
+
+      function sync() {
+        setActive(!reducedMotion.matches && (hovered || focused) && Boolean(element?.getClientRects().length));
+      }
+
+      function enter(event: Event) {
+        if ((event as PointerEvent).pointerType === "touch") return;
+        hovered = true;
+        sync();
+      }
+
+      function leave() {
+        hovered = false;
+        sync();
+      }
+
+      function focus() {
+        focused = trigger.matches(":focus-visible");
+        sync();
+      }
+
+      function blur() {
+        focused = false;
+        sync();
+      }
+
+      trigger.addEventListener("pointerenter", enter);
+      trigger.addEventListener("pointerleave", leave);
+      trigger.addEventListener("focusin", focus);
+      trigger.addEventListener("focusout", blur);
+      reducedMotion.addEventListener("change", sync);
+      hovered = window.matchMedia("(hover: hover)").matches && trigger.matches(":hover");
+      focus();
+
+      return () => {
+        trigger.removeEventListener("pointerenter", enter);
+        trigger.removeEventListener("pointerleave", leave);
+        trigger.removeEventListener("focusin", focus);
+        trigger.removeEventListener("focusout", blur);
+        reducedMotion.removeEventListener("change", sync);
+      };
+    }, []);
+
+    const numericStroke = typeof strokeWidth === "number" ? strokeWidth : Number(strokeWidth) || 1.75;
+    return (
+      <Icon
+        ref={iconRef}
+        size={size}
+        color={color}
+        strokeWidth={numericStroke}
+        trigger="none"
+        hover={active}
+        aria-hidden={props["aria-label"] || props["aria-labelledby"] ? undefined : true}
+        {...props}
+        className={cn("shrink-0", className)}
+      />
+    );
+  };
+}
+
+/** 汉堡菜单保留原有 react-useanimations 动效。 */
+function createMenuIcon(name: string, load: AnimationLoader) {
+  return function AnimatedMenuIcon({ size = 24, className, children, ...props }: IconProps) {
     const icon = useRef<SVGSVGElement>(null);
     const [active, setActive] = useState(false);
     const [motion, setMotion] = useState<IconPlayer | null>(null);
@@ -30,7 +154,7 @@ function createIcon(name: string, load?: AnimationLoader) {
       function sync() {
         const next = !reducedMotion.matches && (hovered || focused) && Boolean(element?.getClientRects().length);
         setActive(next);
-        if (!next || !load || requested) return;
+        if (!next || requested) return;
 
         requested = true;
         void Promise.all([import("react-useanimations"), load()])
@@ -72,7 +196,6 @@ function createIcon(name: string, load?: AnimationLoader) {
       const layer = icon.current?.querySelector(".site-icon-animation");
       if (!layer) return;
 
-      // Relay hover from the whole control once the lazy player has mounted its SVG.
       function play() {
         if (!layer?.firstElementChild) return false;
         layer.dispatchEvent(new window.MouseEvent(active ? "mouseover" : "mouseout", { bubbles: true }));
@@ -100,7 +223,6 @@ function createIcon(name: string, load?: AnimationLoader) {
         {...props}
         ref={icon}
         className={cn("site-icon", className)}
-        data-icon-hover={active && !load ? "" : undefined}
       >
         <use href={`/interface-icons.svg#${name}`} width="24" height="24" />
         {children}
@@ -127,43 +249,43 @@ function createIcon(name: string, load?: AnimationLoader) {
   };
 }
 
-export const ArrowUp = createIcon("arrow-up");
-export const ArrowUpRight = createIcon("arrow-up-right", () => import("react-useanimations/lib/arrowUpRight"));
-export const Calendar = createIcon("calendar", () => import("react-useanimations/lib/calendar"));
-export const Check = createIcon("check", () => import("react-useanimations/lib/check"));
+export const ArrowUp = createKubaiWrapper(KubaiArrowUp);
+export const ArrowUpRight = createKubaiWrapper(KubaiArrowUpRight);
+export const Calendar = createKubaiWrapper(KubaiCalendar);
+export const Check = createKubaiWrapper(KubaiCheck);
 export const CheckIcon = Check;
-export const ChevronDown = createIcon("chevron-down", () => import("react-useanimations/lib/chevronDown"));
-export const ChevronLeft = createIcon("chevron-left", () => import("react-useanimations/lib/chevronLeft"));
-export const ChevronRight = createIcon("chevron-right", () => import("react-useanimations/lib/chevronRight"));
+export const ChevronDown = createKubaiWrapper(KubaiChevronDown);
+export const ChevronLeft = createKubaiWrapper(KubaiChevronLeft);
+export const ChevronRight = createKubaiWrapper(KubaiChevronRight);
 export const ChevronRightIcon = ChevronRight;
-export const ChevronUp = createIcon("chevron-up", () => import("react-useanimations/lib/chevronUp"));
-export const Clock = createIcon("clock", () => import("react-useanimations/lib/clock"));
-export const Code2 = createIcon("code", () => import("react-useanimations/lib/code"));
-export const Component = createIcon("component");
-export const Copy = createIcon("copy", () => import("react-useanimations/lib/copy"));
-export const FileText = createIcon("file-text", () => import("react-useanimations/lib/fileText"));
-export const FolderGit2 = createIcon("folder", () => import("react-useanimations/lib/folder"));
-export const GithubIcon = createIcon("github", () => import("react-useanimations/lib/github"));
-export const ImageDown = createIcon("download", () => import("react-useanimations/lib/download"));
-export const Languages = createIcon("globe", () => import("react-useanimations/lib/globe"));
-export const Link2 = createIcon("link-2", () => import("react-useanimations/lib/link2"));
-export const Mail = createIcon("mail", () => import("react-useanimations/lib/mail"));
-export const Menu = createIcon("menu", () => import("react-useanimations/lib/menu"));
-export const Monitor = createIcon("monitor", () => import("react-useanimations/lib/monitor"));
-export const Moon = createIcon("moon", () => import("react-useanimations/lib/moon"));
-export const Pause = createIcon("pause");
-export const Play = createIcon("play");
-export const QrCode = createIcon("qr-code");
-export const Quote = createIcon("quote");
-export const Rss = createIcon("rss", () => import("react-useanimations/lib/rss"));
-export const Search = createIcon("search", () => import("react-useanimations/lib/searchToX"));
+export const ChevronUp = createKubaiWrapper(KubaiChevronUp);
+export const Clock = createKubaiWrapper(KubaiClock);
+export const Code2 = createKubaiWrapper(KubaiCode);
+export const Component = createKubaiWrapper(KubaiComponent);
+export const Copy = createKubaiWrapper(KubaiCopy);
+export const FileText = createKubaiWrapper(KubaiFileText);
+export const FolderGit2 = createKubaiWrapper(KubaiFolderGit);
+export const GithubIcon = createKubaiWrapper(KubaiGitBranch);
+export const ImageDown = createKubaiWrapper(KubaiImageDown);
+export const Languages = createKubaiWrapper(KubaiLanguages);
+export const Link2 = createKubaiWrapper(KubaiLink2);
+export const Mail = createKubaiWrapper(KubaiMail);
+export const Menu = createMenuIcon("menu", () => import("react-useanimations/lib/menu"));
+export const Monitor = createKubaiWrapper(KubaiMonitor);
+export const Moon = createKubaiWrapper(KubaiMoon);
+export const Pause = createKubaiWrapper(KubaiPause);
+export const Play = createKubaiWrapper(KubaiPlay);
+export const QrCode = createKubaiWrapper(KubaiQrCode);
+export const Quote = createKubaiWrapper(KubaiQuote);
+export const Rss = createKubaiWrapper(KubaiRss);
+export const Search = createKubaiWrapper(KubaiSearch);
 export const SearchIcon = Search;
-export const SlidersHorizontal = createIcon("sliders", () => import("react-useanimations/lib/settings2"));
-export const Sparkles = createIcon("sparkles");
-export const SquarePlay = createIcon("square-play");
-export const Sun = createIcon("sun", () => import("react-useanimations/lib/sun"));
-export const Target = createIcon("target", () => import("react-useanimations/lib/target"));
-export const Terminal = createIcon("terminal", () => import("react-useanimations/lib/terminal"));
-export const Trophy = createIcon("award", () => import("react-useanimations/lib/award"));
-export const User = createIcon("user", () => import("react-useanimations/lib/user"));
-export const XIcon = createIcon("x");
+export const SlidersHorizontal = createKubaiWrapper(KubaiSliders);
+export const Sparkles = createKubaiWrapper(KubaiSparkles);
+export const SquarePlay = createKubaiWrapper(KubaiSquarePlay);
+export const Sun = createKubaiWrapper(KubaiSun);
+export const Target = createKubaiWrapper(KubaiTarget);
+export const Terminal = createKubaiWrapper(KubaiTerminal);
+export const Trophy = createKubaiWrapper(KubaiTrophy);
+export const User = createKubaiWrapper(KubaiUser);
+export const XIcon = createKubaiWrapper(KubaiX);

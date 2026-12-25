@@ -193,7 +193,7 @@ export function GalleryLightbox({
 
             {/* Center Image Stage */}
             <div
-              className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center px-4 py-2 sm:px-20"
+              className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center"
               onPointerDown={handleStagePointerDown}
               onPointerUp={handleStagePointerUp}
             >
@@ -232,7 +232,7 @@ export function GalleryLightbox({
                   className="flex max-w-md flex-col items-center gap-4 rounded-2xl nav-glass px-8 py-10 text-center"
                   onClick={(event) => event.stopPropagation()}
                 >
-                  <Code2 aria-hidden className="size-8 text-muted-foreground/50" />
+                  <Code2 aria-hidden className="size-8 text-muted-foreground opacity-50" />
                   <div className="space-y-1.5">
                     <p className="text-lg font-medium tracking-tight">{title}</p>
                     {subtitle && <p className="text-sm leading-6 text-muted-foreground">{subtitle}</p>}

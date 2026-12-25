@@ -68,6 +68,7 @@ export function Hero() {
               strokeWidth={1}
               dashLength={3}
               dashGap={2}
+              specks={0}
               bleed={{ x: 80, y: 110 }}
               accentColor="#2b7fff"
               intro="type"

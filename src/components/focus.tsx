@@ -29,6 +29,7 @@ export function Focus() {
   const [slideDirection, setSlideDirection] = useState(1);
   const previewTrigger = useRef<HTMLButtonElement | null>(null);
   const previewImage = useRef<HTMLImageElement | null>(null);
+  const galleryTrackRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
   const {
     flight: previewFlight,
@@ -99,7 +100,7 @@ export function Focus() {
         <article className={`${panelClass} p-6 sm:p-7`}>
           <div className="flex items-center justify-between gap-4">
             <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{design.title}</h3>
-            <Component aria-hidden className="size-5 shrink-0 text-muted-foreground/60" />
+            <Component aria-hidden className="size-5 shrink-0 text-muted-foreground opacity-60" />
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <FilterTabs
@@ -108,6 +109,7 @@ export function Focus() {
               onValueChange={(value) => {
                 setCategory(value);
                 setShowAll(false);
+                if (galleryTrackRef.current) galleryTrackRef.current.scrollLeft = 0;
               }}
               items={collections.map((collection, index) => ({
                 value: String(index),
@@ -128,7 +130,11 @@ export function Focus() {
               </button>
             )}
           </div>
-          <div id="focus-design-gallery" className="mt-5 grid grid-cols-1 items-start gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          <div
+            ref={galleryTrackRef}
+            id="focus-design-gallery"
+            className="-mx-6 mt-5 flex snap-x snap-mandatory scroll-px-6 items-start gap-3.5 overflow-x-auto px-6 pt-0.5 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:p-0 lg:grid-cols-4"
+          >
             {visibleProjects.map((image) => (
               <button
                 type="button"
@@ -136,7 +142,12 @@ export function Focus() {
                 onClick={(event) => openPreview(image.projectId, image.src, image.cropTop, event.currentTarget)}
                 aria-label={zh ? `查看作品：${image.title}` : `View work: ${image.title}`}
                 aria-haspopup="dialog"
-                className="cursor-spotlight group block w-full min-w-0 cursor-pointer rounded-xl border border-border/70 bg-card p-3 text-left shadow-xs transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className={cn(
+                  "cursor-spotlight group block min-w-0 cursor-pointer rounded-xl border border-border/70 bg-card p-3 text-left shadow-xs transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                  visibleProjects.length > 1
+                    ? "w-[82%] max-w-[300px] shrink-0 snap-start sm:w-full sm:max-w-none"
+                    : "w-full"
+                )}
               >
                 <div className={cn("relative overflow-hidden rounded-lg border border-border/40 bg-muted/40", image.projectId === "acrylic-cd" ? "aspect-square" : "aspect-[4/3]")}>
                   {image.projectId === "acrylic-cd" && (
@@ -166,7 +177,7 @@ export function Focus() {
           <div className="px-6 pt-6 pb-6 sm:px-7 sm:pt-7">
             <div className="flex items-center justify-between gap-4">
               <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{development.title}</h3>
-              <Code2 aria-hidden className="size-5 shrink-0 text-muted-foreground/60" />
+              <Code2 aria-hidden className="size-5 shrink-0 text-muted-foreground opacity-60" />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {development.options.map((option) => <Badge key={option} variant="outline" className="cursor-spotlight h-7 px-3">{option}</Badge>)}
@@ -190,7 +201,7 @@ export function Focus() {
           <div className="px-6 pt-6 sm:px-7 sm:pt-7">
             <div className="flex items-center justify-between gap-4">
               <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{visual.title}</h3>
-              <SquarePlay aria-hidden className="size-5 shrink-0 text-muted-foreground/60" />
+              <SquarePlay aria-hidden className="size-5 shrink-0 text-muted-foreground opacity-60" />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {visual.options.map((option) => <Badge key={option} variant="outline" className="cursor-spotlight h-7 px-3">{option}</Badge>)}

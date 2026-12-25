@@ -57,12 +57,12 @@ export function ImageSlide({ src, alt, direction, sources = [], imageRef, classN
           animate={reducedMotion ? { opacity: 1 } : "visible"}
           exit={reducedMotion ? { opacity: 0 } : "exit"}
           transition={{ duration: reducedMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-0 flex items-center justify-center p-1"
+          className="absolute inset-0 flex items-center justify-center px-6 py-8 sm:px-20 sm:py-8"
           data-image-slide
         >
           {/* The whole viewport moves, rather than the narrower image itself. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img ref={imageRef} src={displayed.src} alt={displayed.alt} className="block min-h-0 max-h-full w-auto max-w-full rounded-xl object-contain shadow-2xl ring-1 ring-foreground/10" />
+          <img ref={imageRef} src={displayed.src} alt={displayed.alt} className="block min-h-0 max-h-full w-auto max-w-full rounded-xl object-contain shadow-[0_18px_40px_-14px_rgb(0_0_0/0.22)] ring-1 ring-foreground/10 dark:shadow-[0_22px_50px_-12px_rgb(0_0_0/0.65)]" />
         </motion.div>
       </AnimatePresence>
     </div>

@@ -34,19 +34,5 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          echo "== ssh-keyscan =="
-          timeout 30 ssh-keyscan -T 10 -H 43.143.35.138 >> ~/.ssh/known_hosts
-          echo "== package =="
-          cp -r public .next/standalone/
-          cp -r .next/static .next/standalone/.next/
-          for src in node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers; do
-            for dst in .next/standalone/node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers; do
-              cp -a "$src/." "$dst/" 2>/dev/null || true
-            done
-          done
-          tar -C .next/standalone -czf homepage-release.tar.gz .
-          echo "== upload =="
-          timeout 120 scp -v -i ~/.ssh/deploy_key -P 22 -o ConnectTimeout=15 -o BatchMode=yes homepage-release.tar.gz ubuntu@43.143.35.138:/tmp/homepage-release.tar.gz
-          echo "== activate =="
-          timeout 120 ssh -v -i ~/.ssh/deploy_key -p 22 -o ConnectTimeout=15 -o BatchMode=yes ubuntu@43.143.35.138 'sudo -n /usr/local/sbin/homepage-deploy.sh'
-          echo "== deployed =="
+          ssh-keyscan -T 10 -H 43.143.35.138 >> ~/.ssh/known_hosts
+          timeout 600 ssh -i ~/.ssh/deploy_key -p 22 -o ConnectTimeout=15 -o BatchMode=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=20 ubuntu@43.143.35.138 'sudo -n /usr/local/sbin/homepage-deploy.sh'

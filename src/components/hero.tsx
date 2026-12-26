@@ -49,6 +49,11 @@ export function Hero() {
               colors={isLight ? [...GRADIENT_COLORS.light] : [...GRADIENT_COLORS.dark]}
               shape="horizon"
               lightMode={isLight}
+              // 暂时隐藏 ASCII 字符、字符光晕与噪点，保留背景渐变流动；恢复时删掉下面四行即可。
+              density={0}
+              glyphOpacity={0}
+              glow={0}
+              grain={0}
             />
           </div>
         )}
@@ -63,7 +68,7 @@ export function Hero() {
               text={t.hero.title}
               align="left"
               fontSize={52}
-              fontWeight={400}
+              fontWeight={600}
               letterSpacing={0.04}
               strokeWidth={1}
               dashLength={3}

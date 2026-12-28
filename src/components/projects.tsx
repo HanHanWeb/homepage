@@ -14,7 +14,6 @@ import { useImageFlight } from "@/lib/use-image-flight";
 import { cn } from "@/lib/utils";
 import { FEATURED_PROJECT, PROJECTS, type Project } from "@/lib/projects";
 
-/** 统计卡片右下的水印图标：用户 / 日历 / 楼宇 / 多人 */
 const STAT_ICONS = [
   <>
     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />

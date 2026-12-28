@@ -1,4 +1,3 @@
-/** 友情链接。没有头像时使用链接图标，没有网址时显示静态卡片。 */
 export const FRIENDS: Array<{
   name: string;
   description: string;

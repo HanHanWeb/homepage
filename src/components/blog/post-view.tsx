@@ -16,7 +16,6 @@ type Block =
   | { kind: "image"; alt: string; src: string }
   | { kind: "para"; text: string };
 
-/** 轻量块解析：空行分段，## 开头为小标题，![alt](src) 整行为图片 */
 function parseBlocks(content: string): Block[] {
   return content
     .split(/\n{2,}/)
@@ -30,7 +29,6 @@ function parseBlocks(content: string): Block[] {
     });
 }
 
-/** 把段落里的裸 URL（http(s):// 或 www. 开头）拆分为链接片段 */
 function splitLinks(text: string): { type: "text" | "url"; value: string }[] {
   const parts: { type: "text" | "url"; value: string }[] = [];
   const re = /(?:https?:\/\/|www\.)[^\s（）<>]+/g;
@@ -54,7 +52,6 @@ export function PostView({ post }: { post: Post }) {
   const blocks = parseBlocks(post.content ?? post.description ?? "");
   const firstImageIndex = blocks.findIndex((block) => block.kind === "image");
 
-  // 正文图片灯箱
   useEffect(() => {
     Fancybox.bind("[data-fancybox]");
     return () => {

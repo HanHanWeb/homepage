@@ -26,9 +26,7 @@
   font-style: normal;
 }
 
-/* 英文模式统一使用 Mona Sans：
-   - 正文与界面：标准宽度（wdth 100），搭配细腻的可变字重梯度（正文 380 / 引导语 400 / 卡片与控件 500 / 品牌强调 580）
-   - 原中文宋体标题位（.font-serif-sc / .font-serif-song）：Mona Sans 宽体（wght 400 / wdth 125） */
+/* 英文模式切换 Mona Sans：正文可变字重，标题位宽体（wdth 125）。 */
 html:lang(en) {
   --font-sans: var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;
@@ -73,7 +71,6 @@ html:lang(en) .font-serif-song {
 
 @custom-variant dark (&:is(.dark *));
 
-/* Shared page width: 1024px of content with fluid mobile gutters. */
 @utility site-container {
   width: 100%;
   min-width: 0;
@@ -174,7 +171,6 @@ html:lang(en) .font-serif-song {
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: #2b7fff;
-  /* 贡献热力图色阶：由主题色与表面色混合，主题色变更时自动跟随 */
   --contribution-0: color-mix(in oklab, var(--ring) 8%, #ffffff);
   --contribution-1: color-mix(in oklab, var(--ring) 30%, #ffffff);
   --contribution-2: color-mix(in oklab, var(--ring) 55%, #ffffff);
@@ -185,7 +181,6 @@ html:lang(en) .font-serif-song {
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  /* Containers use the normal radius scale; pill controls opt into rounded-full. */
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -270,7 +265,6 @@ html:lang(en) .font-serif-song {
   }
 }
 
-/* 隐藏页面滚动条：滚动功能保留，仅不显示 */
 .home-content > section[id] {
   scroll-margin-top: 5rem;
 }
@@ -283,7 +277,6 @@ html {
 html::-webkit-scrollbar {
   display: none;
 }
-/* 内部可滚动区域（终端等）保留细滚动条，避免内容无法感知可滚 */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -302,7 +295,6 @@ html::-webkit-scrollbar {
   background: transparent;
 }
 
-/* 元素模糊浮现：纯 CSS，无需 JS */
 @keyframes blur-in {
   from {
     opacity: 0;
@@ -316,15 +308,12 @@ html::-webkit-scrollbar {
   }
 }
 
-/* 页面加载即播放，用 --blur-delay 控制先后顺序 */
 .animate-blur-in {
   animation: blur-in 0.5s ease-out both;
   animation-delay: var(--blur-delay, 0s);
-  /* 提前提升到合成层，动画不因主线程繁忙（hydration 等）丢帧 */
   will-change: opacity, filter, transform;
 }
 
-/* 标题逐字符浮现：合成器驱动的纯 CSS 实现，避免起点掉帧 */
 @keyframes char-float-in-tf {
   from {
     filter: blur(10px);
@@ -351,7 +340,6 @@ html::-webkit-scrollbar {
   opacity: 0;
   filter: blur(10px);
   transform: translateY(20px);
-  /* 预建合成层：动画首帧无需临时建层/栅格化，消除起点卡顿 */
   will-change: opacity, filter, transform;
   animation:
     char-float-in-tf 0.3s ease-out forwards,
@@ -359,7 +347,6 @@ html::-webkit-scrollbar {
   animation-delay: var(--char-delay, 0s), var(--char-delay, 0s);
 }
 
-/* 开启「减少动态效果」时，入场动画直接呈现最终状态 */
 @media (prefers-reduced-motion: reduce) {
   .animate-blur-in {
     animation: none;
@@ -382,7 +369,6 @@ html::-webkit-scrollbar {
   justify-content: flex-end !important;
 }
 
-/* Magic UI ShimmerButton 动画 */
 @keyframes shimmer-slide {
   to {
     transform: translate(calc(100cqw - 100%), 0);
@@ -405,7 +391,6 @@ html::-webkit-scrollbar {
   }
 }
 
-/* 底部贴边弥散光晕：两层椭圆径向渐变，光源位于底边中点 */
 /* 光晕中心横向位置：注册为合法可插值属性后才能在关键帧里平滑过渡 */
 @property --bottom-glow-sway {
   syntax: "<percentage>";
@@ -428,7 +413,6 @@ html::-webkit-scrollbar {
   animation: bottom-glow-breathe 5s ease-in-out infinite;
 }
 
-/* 呼吸灯：透明度 0.55 ↔ 1 脉动，光心 42% ↔ 58% 左右浮动 */
 @keyframes bottom-glow-breathe {
   0%,
   100% {
@@ -514,7 +498,6 @@ html::-webkit-scrollbar {
   }
 }
 
-/* Local hover light, with a neutral tint on light surfaces. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .cursor-spotlight {
     --spotlight-surface: oklch(0.58 0 0 / 8%);
@@ -572,7 +555,6 @@ html::-webkit-scrollbar {
   }
 }
 
-/* 导航与浮层控件毛玻璃材质：中性灰半透明遮罩 + 高斯模糊 + 细描边与微颗粒质感 */
 .nav-glass {
   position: relative;
   isolation: isolate;
@@ -639,7 +621,6 @@ html::-webkit-scrollbar {
   background: oklch(0.24 0 0 / 40%);
 }
 
-/* 关于板块品牌词高亮：NextStep 动态橙渐变 & 界面生态品牌蓝 */
 @keyframes nextstep-gradient-shift {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }

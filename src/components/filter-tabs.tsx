@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 export type FilterTabItem = {
   value: string;
   label: string;
-  /** 可选的计数徽标，如分类下的作品/项目数量 */
   count?: number;
 };
 
@@ -22,11 +21,7 @@ type FilterTabsProps = {
 // 服务端渲染时退回 useEffect，避免 useLayoutEffect 的 SSR 警告。
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-/**
- * 分段式筛选 tabs：整体胶囊容器 + 选中项滑块高亮。
- * 滑块是容器内唯一的一个元素，位于所有按钮文字之下（z-0），
- * 通过测量选中项的位置/宽度并过渡 left/width 滑动，避免滑动过程遮挡标签文字。
- */
+/** 测量选中项位置并过渡单一底层滑块（z-0），避免滑动时遮挡标签文字。 */
 export function FilterTabs({ items, value, onValueChange, ariaLabel, className }: FilterTabsProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});

@@ -27,7 +27,6 @@ const variants = {
   exit: (direction: number) => ({ x: direction > 0 ? "-100%" : "100%" }),
 };
 
-/** Shared directional transition for portfolio and project preview dialogs. */
 export function ImageSlide({ src, alt, direction, sources = [], imageRef, className }: { src: string; alt: string; direction: number; sources?: string[]; imageRef?: Ref<HTMLImageElement>; className?: string }) {
   const reducedMotion = useReducedMotion();
   const [displayed, setDisplayed] = useState({ src, alt, direction });

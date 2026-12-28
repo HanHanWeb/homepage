@@ -13,12 +13,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-/** 海报画布尺寸：1080×1440（3:4），适配聊天与社交平台分享 */
 const W = 1080;
 const H = 1440;
 const PAD = 88;
 const ACCENT = "#2b7fff";
-/** 正文字距：折行测量与逐字符绘制共用同一值 */
 const BODY_TRACKING = 2;
 
 /** globals.css 主题变量的 sRGB 等值：离屏 canvas 无法读 CSS 变量，按色板直接取色 */
@@ -148,7 +146,6 @@ function pathRoundRect(
   ctx.closePath();
 }
 
-/** 线性小图标使用 24×24 坐标，通过 drawIcon 缩放。 */
 function iconCalendar(ctx: CanvasRenderingContext2D) {
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") ctx.roundRect(3, 4, 18, 18, 3);
@@ -204,7 +201,6 @@ function monoFamily(): string {
   return v || '"IBM Plex Sans SC", sans-serif';
 }
 
-/** 加载图片，超时或失败返回 null（调用方走降级绘制） */
 function loadImage(src: string, timeout = 2500): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -221,7 +217,6 @@ function loadImage(src: string, timeout = 2500): Promise<HTMLImageElement | null
   });
 }
 
-/** 文章纯文本：按空行分段流入（整行图片跳过，行内标记剥除），供海报正文 */
 function articlePlainText(post: Post): string {
   const blocks = (post.content ?? "").split(/\n{2,}/);
   const parts: string[] = [];
@@ -241,12 +236,10 @@ function articlePlainText(post: Post): string {
   return parts.join("\n");
 }
 
-/** 海报正文：取文章正文开头 */
 function posterBody(post: Post): string {
   return articlePlainText(post).slice(0, 600);
 }
 
-/** 绘制分享海报并导出 PNG data URL；字体/头像/二维码任一加载失败均降级绘制，不阻塞出图 */
 async function renderPoster(
   post: Post,
   dark: boolean,
@@ -290,7 +283,6 @@ async function renderPoster(
   if (!ctx) throw new Error("canvas 2d 不可用");
   ctx.textBaseline = "middle";
 
-  // 背景 + 底部弥散光晕（对应站点 .bottom-glow 的双层径向渐变）
   ctx.fillStyle = c.bg;
   ctx.fillRect(0, 0, W, H);
   const glow = (cy: number, r: number, alpha: number) => {
@@ -305,7 +297,6 @@ async function renderPoster(
 
   const inner = W - PAD * 2;
 
-  // 标题：与文章页标题同用思源宋体
   ctx.font = `600 62px ${serif}`;
   const titleLines = wrapText(ctx, post.title, inner, 4);
   const titleTop = 236;
@@ -313,7 +304,6 @@ async function renderPoster(
   const metaCenter = titleTop + titleLines.length * titleLH + 57;
   const barTop = metaCenter + 59;
 
-  // 正文块：从主题色短杠下方铺到页脚上方，行数按剩余空间取
   const bodyLH = 58;
   const bodyTop = barTop + 63;
   const bodyBottomLimit = H - PAD - 172 - 40 - 44 - 56;
@@ -332,7 +322,6 @@ async function renderPoster(
     BODY_TRACKING,
   );
 
-  // 品牌行：头像 + BLOG（同博客导航），右侧分类 tag（同侧栏 #TOC 角标的样式）
   const brandCy = 128;
   const avSize = 64;
   if (avatar) {
@@ -364,7 +353,6 @@ async function renderPoster(
     ctx.fillText(line, PAD, titleTop + titleLH / 2 + i * titleLH),
   );
 
-  // 元信息：日历/时钟线性小图标 + 文本（同页头元信息样式）
   ctx.fillStyle = c.muted;
   ctx.font = `400 26px ${sans}`;
   const iconSize = 26;
@@ -384,7 +372,6 @@ async function renderPoster(
     ctx.fillText(minutes, mx, metaCenter);
   }
 
-  // 主题色短杠分隔（同站内 #2b7fff 点缀）
   ctx.fillStyle = ACCENT;
   pathRoundRect(ctx, PAD, barTop, 56, 7, 3.5);
   ctx.fill();
@@ -399,7 +386,6 @@ async function renderPoster(
       octx.textBaseline = "middle";
       octx.font = `400 34px ${sans}`;
       octx.fillStyle = c.fg;
-      // 正文尾部沿 smoothstep 渐隐并叠加模糊，示意文章未完
       const n = bodyLines.length;
       bodyLines.forEach((line, i) => {
         const t = n <= 1 ? 0 : i / (n - 1);
@@ -415,7 +401,6 @@ async function renderPoster(
     }
   }
 
-  // 页脚：左侧链接与署名，右侧白底二维码卡
   const dividerY = H - PAD - 172 - 40 - 44;
   const qrSize = 172;
   const qrX = W - PAD - qrSize;
@@ -431,12 +416,10 @@ async function renderPoster(
   ctx.textAlign = "center";
   ctx.fillText("扫码阅读全文", qrX + qrSize / 2, qrY + qrSize + 30);
 
-  // 左侧两行贴「扫码阅读全文」角标行：署名行与角标同行底对齐，链接行在其上
   const taglineCy = qrY + qrSize + 30;
   ctx.textAlign = "left";
   ctx.fillStyle = c.fg;
   ctx.font = `500 27px ${mono}`;
-  // 展示仅域名，二维码仍指向文章完整地址
   ctx.fillText(location.host, PAD, taglineCy - 39);
   ctx.fillStyle = c.muted;
   ctx.font = `400 22px ${sans}`;
@@ -445,7 +428,6 @@ async function renderPoster(
   return canvas.toDataURL("image/png");
 }
 
-/** 海报预览弹窗：图片预览 + 下载（下载按钮用主题 primary 色，同站内按钮体系） */
 function PosterDialog({
   open,
   onOpenChange,
@@ -491,7 +473,6 @@ function PosterDialog({
   );
 }
 
-/** 页脚「生成分享图」按钮：以文章正文开头为海报正文 */
 export function SharePosterButton({ post }: { post: Post }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);

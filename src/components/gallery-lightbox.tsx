@@ -152,7 +152,6 @@ export function GalleryLightbox({
             }}
             className="fixed inset-0 z-[70] flex flex-col bg-background/85 backdrop-blur-2xl"
           >
-            {/* Floating Top Bar */}
             <div
               className="mx-auto flex w-full max-w-5xl shrink-0 items-start justify-between gap-4 px-5 pt-5 pb-3 sm:px-8 sm:pt-6"
               onClick={(event) => event.stopPropagation()}
@@ -191,7 +190,6 @@ export function GalleryLightbox({
               </div>
             </div>
 
-            {/* Center Image Stage */}
             <div
               className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center"
               onPointerDown={handleStagePointerDown}
@@ -255,7 +253,6 @@ export function GalleryLightbox({
               )}
             </div>
 
-            {/* Bottom Counter & Thumbnail Filmstrip */}
             {activeImage && hasMultiple && (
               <div
                 className="mx-auto flex w-full max-w-4xl shrink-0 flex-col items-center gap-3 px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-6"

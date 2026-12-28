@@ -7,7 +7,6 @@ import { GitHubCalendar } from "react-github-calendar";
 import { useLanguage } from "@/components/language-provider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-/** 热力图色阶取自 globals.css 的主题色变量，随 --ring 变化。 */
 const calendarTheme = {
   light: ["var(--contribution-0)", "var(--contribution-1)", "var(--contribution-2)", "var(--contribution-3)", "var(--contribution-4)"],
   dark: ["var(--contribution-0)", "var(--contribution-1)", "var(--contribution-2)", "var(--contribution-3)", "var(--contribution-4)"],

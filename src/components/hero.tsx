@@ -11,7 +11,6 @@ import TechText from "@/components/ui/tech-text";
 import { useLanguage } from "@/components/language-provider";
 import { scrollBehavior } from "@/lib/utils";
 
-/** 浅色模式沿用 React Bits 官方 Light Mode 色阶结构；深色模式保持原有主题蓝渐变。 */
 const GRADIENT_COLORS = {
   light: ["#4f8ff7", "#e8f0ff", "#b4d0ff", "#7cb4fb"],
   dark: ["#12305f", "#2b7fff", "#a5d8ff", "#f6f8ff"],
@@ -32,12 +31,7 @@ export function Hero() {
 
   return (
     <section id="intro" className="relative flex min-h-dvh flex-col justify-end pt-28 pb-12 sm:pt-32 sm:pb-16">
-      {/*
-        背景按视口宽度铺满，向外多出几像素避免边缘接缝。
-        用 mask-image 直接对 GradientASCII 做左侧与底部渐隐，而不是在上方叠一层
-        from-background -> transparent 渐变遮罩：在深色模式非纯黑背景（oklch(0.182 0 0)）上，
-        同色半透明渐变做 8-bit 预乘合成会产生约 18 条周期性竖向色阶带与底边断层。
-      */}
+      {/* 用 mask-image 直接对背景做渐隐，避免深色非纯黑背景上叠同色渐变产生 8-bit 竖向色阶带。 */}
       <div
         className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden"
         style={{ maskImage: BOTTOM_FADE_MASK, WebkitMaskImage: BOTTOM_FADE_MASK }}
@@ -59,7 +53,6 @@ export function Hero() {
       </div>
       <div className="relative z-10 flex w-full flex-col items-start justify-between gap-6 sm:flex-row sm:items-end sm:gap-8">
         <div className="flex w-full min-w-0 max-w-xl flex-1 flex-col items-start text-left">
-          {/* 标题：React Bits TechText，鼠标悬停时字母变为虚线路径，桌面可拖拽、点击弹跳。 */}
           <h1 className="relative z-10 w-full">
             <TechText
               text={t.hero.title}

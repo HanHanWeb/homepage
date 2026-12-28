@@ -18,9 +18,7 @@ export function ProgressiveBlur({
   position = "bottom",
   blurLevels = [2, 24],
 }: ProgressiveBlurProps) {
-  // 每层遮罩带的步长随层数变化（8 层时为 12.5%）
   const step = 100 / blurLevels.length;
-  // 中间层数量 = 总层数 - 首尾两层
   const divElements = Array(blurLevels.length - 2).fill(null);
 
   // 第 k 层的遮罩：淡入 k·step → (k+1)·step，实心至 (k+2)·step，再淡出
@@ -49,7 +47,6 @@ export function ProgressiveBlur({
         height: position === "both" ? "100%" : height,
       }}
     >
-      {/* 首层（最弱）：从边缘淡入 */}
       <div
         className="absolute inset-0"
         style={{
@@ -61,7 +58,6 @@ export function ProgressiveBlur({
         }}
       />
 
-      {/* 中间层 */}
       {divElements.map((_, index) => {
         const blurIndex = index + 1;
         return (
@@ -79,7 +75,6 @@ export function ProgressiveBlur({
         );
       })}
 
-      {/* 末层（最强）：在最边缘达到全强度 */}
       <div
         className="absolute inset-0"
         style={{

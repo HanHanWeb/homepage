@@ -1,4 +1,3 @@
-/** 中文按约 400 字/分钟估算阅读时长，不足 1 分钟按 1 分钟计 */
 export function estimateReadingMinutes(wordCount: number): number {
   return Math.max(1, Math.ceil(wordCount / 400));
 }
@@ -15,7 +14,6 @@ export type Post = {
   content?: string;
 };
 
-/** 列表/分享封面：取正文第一张图片；相对路径补全为 /blog/<slug>/... */
 export function postCover(post: Post): string | undefined {
   const m = (post.content ?? "").match(/^!\[[^\]]*\]\(([^)]+)\)$/m);
   if (!m) return undefined;

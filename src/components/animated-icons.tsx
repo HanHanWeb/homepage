@@ -53,7 +53,7 @@ type IconPlayer = { Player: ComponentType<UseAnimationsProps>; animation: Animat
 
 const iconTriggers = "button, a, [role^='menuitem'], [role='option'], [role='radio'], [cmdk-item], [data-slot='badge']";
 
-/** 统一包装 Kubai Line 图标：绑定最近交互控件的悬停/聚焦来触发原生动效，支持减少动态效果。 */
+/** 绑定最近交互控件的悬停/聚焦来触发 Kubai 原生微动效。 */
 function createKubaiWrapper(Icon: KubaiIconComponent) {
   return function AnimatedKubaiIcon({
     size = 24,

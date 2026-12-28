@@ -1,6 +1,5 @@
 /** 项目数据:从 GitHub (HanHanWeb) 拉取的公开仓库快照,无国内实时接口故静态维护 */
 
-/** 项目预览图：文件在 public 下，alt 按语言取用 */
 export type ProjectImage = {
   src: string;
   altZh: string;
@@ -18,7 +17,6 @@ export type Project = {
   tagEn: string;
   descZh: string;
   descEn: string;
-  /** 卡片顶部预览图；多张时卡片内自动滚动播放，点击打开灯箱 */
   images?: readonly ProjectImage[];
 };
 
@@ -171,7 +169,6 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-/** 精选项目：非 GitHub 仓库的社区项目，静态维护 */
 export type FeaturedProject = {
   name: string;
   nameEn: string;

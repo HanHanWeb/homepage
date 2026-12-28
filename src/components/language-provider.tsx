@@ -45,13 +45,11 @@ const LanguageContext = createContext<{
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const locale = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  // 写入外部存储后广播通知，由 useSyncExternalStore 统一读取
   const setLocale = useCallback((l: Locale) => {
     if (typeof window === "undefined") return;
     try {
       window.localStorage.setItem(STORAGE_KEY, l);
     } catch {
-      // 存储不可用（隐私模式等）时忽略本次持久化，仅通知更新
     }
     for (const listener of listeners) listener();
   }, []);
@@ -60,7 +58,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLocale(getSnapshot() === "zh" ? "en" : "zh");
   }, [setLocale]);
 
-  // SSR 输出默认 zh-CN；挂载与切换时同步 <html lang>
   useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
   }, [locale]);

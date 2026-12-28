@@ -11,7 +11,6 @@ const OOPS = "Oops!";
 export default function NotFound() {
   return (
     <main className="site-container relative z-10 flex min-h-full flex-1 flex-col items-center justify-center py-20 text-center">
-      {/* Oops! 大字：Hero 标题同款逐字符浮现（见 globals.css 的 .hero-char） */}
       <h1
         aria-label={OOPS}
         className="font-serif-sc text-7xl tracking-tight sm:text-8xl"

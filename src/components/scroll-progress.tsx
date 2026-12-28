@@ -2,7 +2,6 @@
 
 import { motion, useScroll, useSpring } from "motion/react";
 
-/** Progress ring shares the back-to-top button's bounds. */
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.5 });

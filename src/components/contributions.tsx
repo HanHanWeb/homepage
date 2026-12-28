@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 
 const blockSize = 12;
 
-/** GitHub 贡献可切换的年份：近 3 年。 */
 const YEARS = [2026, 2025, 2024] as const;
 
 function weeksInYear(year: number) {

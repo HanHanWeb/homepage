@@ -29,8 +29,7 @@ const wheelIconVariants = {
   exit: (dir: number) => ({ opacity: 0, y: dir * -18, scale: 0.92, filter: "blur(8px)" }),
 };
 
-/** 菜单对侧图标：挂载入场时自动触发一次 Kubai 原生微动效，并支持悬停重播；
- * 颜色保持不透明、整体透明度作用于 <svg> 元素，避免路径相交处透明度叠加发亮/发暗。 */
+/** 挂载入场后延迟触发受控 hover，自动播放一次 Kubai 原生微动效。 */
 function MenuSectionIcon({
   icon: Icon,
   hovered,

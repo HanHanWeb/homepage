@@ -2,7 +2,6 @@ import type { SimpleIcon } from "simple-icons";
 
 import { cn } from "@/lib/utils";
 
-/** 本地自定义品牌图标(可带非 24x24 的 viewBox,如官方 128 网格 svg) */
 export type BrandIconDef = {
   path: string;
   viewBox?: string;
@@ -10,10 +9,6 @@ export type BrandIconDef = {
   clipRule?: "nonzero" | "evenodd";
 };
 
-/**
- * 品牌图标渲染(纯色版)。
- * 兼容 simple-icons(24x24)与本地自定义图标;统一使用 currentColor 跟随文字颜色。
- */
 export function BrandIcon({
   icon,
   className,

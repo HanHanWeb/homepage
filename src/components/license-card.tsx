@@ -1,4 +1,3 @@
-/** 版权徽章：仅 CC 段，shields.io 蓝色惯例，直接左对齐放在侧栏 */
 export function LicenseCard() {
   return (
     <a

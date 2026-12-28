@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
 import { formatPostDate, postCover, type Post } from "@/lib/blog";
 
-/** 博客列表：编辑式三栏（日期分类 / 标题摘要 / 封面），无侧边栏 */
 export function BlogView({ posts }: { posts: Post[] }) {
   const { t, locale } = useLanguage();
   const zh = locale === "zh";

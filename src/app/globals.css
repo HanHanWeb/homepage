@@ -155,8 +155,6 @@ html:lang(en) .font-serif-song {
   --font-weight-semibold: 600;
   --font-weight-bold: 600;
   --site-content-width: 64rem;
-  /* Status text stays in the brand hue; darker on light surfaces for contrast. */
-  --thinking-color: oklch(from var(--ring) calc(l - 0.14) c h);
   --site-gutter: clamp(1rem, 3vw, 1.5rem);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -207,7 +205,6 @@ html:lang(en) .font-serif-song {
 }
 
 .dark {
-  --thinking-color: oklch(from var(--ring) calc(l + 0.08) c h);
   --background: oklch(0.182 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

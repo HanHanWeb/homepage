@@ -35,4 +35,12 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -T 10 -H 43.143.35.138 >> ~/.ssh/known_hosts
-          timeout 600 ssh -i ~/.ssh/deploy_key -p 22 -o ConnectTimeout=15 -o BatchMode=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=20 ubuntu@43.143.35.138 'sudo -n /usr/local/sbin/homepage-deploy.sh'
+          tar -czf - \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='.next/cache' \
+            --exclude='.env*' \
+            . | timeout 600 ssh -i ~/.ssh/deploy_key -p 22 \
+            -o ConnectTimeout=15 -o BatchMode=yes \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=20 \
+            ubuntu@43.143.35.138 'sudo -n /usr/local/sbin/homepage-deploy.sh'

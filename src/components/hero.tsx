@@ -5,7 +5,6 @@ import { useTheme } from "next-themes";
 
 const emptySubscribe = () => () => {};
 
-import { InstallBadge } from "@/components/install-badge";
 import GradientASCII from "@/components/ui/gradient-ascii";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import TechText from "@/components/ui/tech-text";
@@ -60,10 +59,8 @@ export function Hero() {
       </div>
       <div className="relative z-10 flex w-full flex-col items-start justify-between gap-6 sm:flex-row sm:items-end sm:gap-8">
         <div className="flex w-full min-w-0 max-w-xl flex-1 flex-col items-start text-left">
-          <InstallBadge className="w-fit text-base sm:text-sm animate-blur-in" />
-
           {/* 标题：React Bits TechText，鼠标悬停时字母变为虚线路径，桌面可拖拽、点击弹跳。 */}
-          <h1 className="relative z-10 mt-2 w-full">
+          <h1 className="relative z-10 w-full">
             <TechText
               text={t.hero.title}
               align="left"

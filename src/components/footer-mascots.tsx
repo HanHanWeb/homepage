@@ -6,6 +6,7 @@ import { useRef } from "react";
 
 import { useLanguage } from "@/components/language-provider";
 import { BottomGlow } from "@/components/ui/bottom-glow";
+import { ICP_RECORD, MPS_RECORD } from "@/lib/site";
 
 const BotAvatar = dynamic(() => import("bot-avatars").then((module) => module.BotAvatar), { ssr: false });
 
@@ -38,13 +39,16 @@ function Mascot({ kind }: { kind: "clover" | "star" }) {
 }
 
 export function FooterMascots() {
+  const { locale } = useLanguage();
+  const zh = locale === "zh";
   const footer = useRef<HTMLElement>(null);
   const nearViewport = useInView(footer, { once: true, margin: "320px" });
+  const mpsCode = MPS_RECORD.match(/\d+/)?.[0] ?? "";
 
   return (
     <footer ref={footer} className="relative z-10 mt-8">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10"><BottomGlow /></div>
-      <div className="pointer-events-none -mt-16 overflow-hidden pt-16">
+      <div className="pointer-events-none relative -mt-16 overflow-hidden pt-16">
         <div className="site-container">
           <div className="flex h-24 items-end justify-between px-5 sm:px-12">
             {nearViewport && (
@@ -56,6 +60,26 @@ export function FooterMascots() {
           </div>
         </div>
       </div>
+      {zh && (
+        <div className="flex flex-col items-center justify-center gap-1.5 px-4 pt-1 pb-9 text-xs text-muted-foreground/75 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-9 sm:flex-row sm:gap-4 sm:p-0">
+          <a
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {ICP_RECORD}
+          </a>
+          <a
+            href={`https://beian.mps.gov.cn/#/query/webSearch?code=${mpsCode}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {MPS_RECORD}
+          </a>
+        </div>
+      )}
     </footer>
   );
 }

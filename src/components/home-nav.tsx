@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Monitor, Moon, Search, Sun, XIcon } from "@/components/animated-icons";
+import { Menu, Monitor, Moon, Sun, XIcon } from "@/components/animated-icons";
 import type { KubaiIconComponent } from "kubai-icons-react";
 import { Clock, Contact, Focus, ScanUser } from "kubai-icons-react/line";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -11,6 +11,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useLanguage } from "@/components/language-provider";
+import { NavSearch } from "@/components/nav-search";
 import OptionWheel from "@/components/ui/option-wheel";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
 import { cn, scrollBehavior } from "@/lib/utils";
@@ -179,11 +180,7 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <button type="button" aria-label={zh ? "搜索与快捷操作" : "Search and quick actions"} aria-haspopup="dialog" onClick={() => document.dispatchEvent(new Event("open-command-palette"))} className="inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full nav-glass p-0 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:min-w-36 sm:justify-start sm:px-3">
-              <Search aria-hidden className="size-4" />
-              <span className="hidden sm:inline">{zh ? "搜索" : "Search"}</span>
-              <kbd aria-hidden className="ml-auto hidden pl-1 font-sans text-xs text-muted-foreground/70 sm:inline-flex">Ctrl K</kbd>
-            </button>
+            <NavSearch />
             <button
               ref={menuTriggerRef}
               type="button"
@@ -340,8 +337,8 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                 <span className="text-sm font-normal">{zh ? "语言" : "Language"}</span>
                 <div role="radiogroup" aria-label={zh ? "语言" : "Language"} className={settingsSegments}>
                   {([
-                    { value: "zh", label: "中文" },
-                    { value: "en", label: "English" },
+                    { value: "zh", label: "中", ariaLabel: "中文" },
+                    { value: "en", label: "EN", ariaLabel: "English" },
                   ] as const).map((option) => {
                     const checked = locale === option.value;
                     return (
@@ -350,9 +347,10 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                         type="button"
                         role="radio"
                         aria-checked={checked}
+                        aria-label={option.ariaLabel}
                         onClick={() => setLocale(option.value)}
                         className={cn(
-                          "inline-flex h-8 items-center justify-center rounded-full border border-transparent px-3 text-sm font-normal text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "inline-flex h-8 min-w-9 items-center justify-center rounded-full border border-transparent px-2.5 text-sm font-normal text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           checked && "border-border bg-background text-foreground shadow-xs"
                         )}
                       >

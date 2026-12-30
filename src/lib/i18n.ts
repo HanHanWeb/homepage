@@ -4,8 +4,8 @@ export const dictionaries = {
   zh: {
     hero: {
       title: "Han",
-      description:
-        "一名学生、开发者与设计师。\n目前主要探索 Web 开发与 AI 应用。",
+      roles: ["学生", "开发者", "设计师", "创始人"],
+      description: "道阻且长，行则将至。",
       ctaAbout: "关于",
       ctaGithub: "GitHub",
     },
@@ -109,9 +109,9 @@ export const dictionaries = {
   },
   en: {
     hero: {
-      title: "Hi, I'm Han.",
-      description:
-        "A student, developer and designer.\nCurrently exploring Web Development and AI.",
+      title: "Han",
+      roles: ["Student", "Developer", "Designer", "Founder"],
+      description: "The road is long and steep, yet walking brings you there.",
       ctaAbout: "About",
       ctaGithub: "GitHub",
     },

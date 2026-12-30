@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -31,7 +31,11 @@ type Word = {
   lines: Line[];
   bands: Band[];
 };
-type Kick = { index: number; at: number; velocity: number };
+type Kick = { index: number; at: number; vx: number; vy: number };
+
+export interface TechTextHandle {
+  impact: (vx: number, vy?: number, from?: 'left' | 'right') => void;
+}
 
 export interface TechTextProps {
   text?: string;
@@ -100,7 +104,7 @@ const noise = (...values: number[]) => {
 
 const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0');
 
-const TechText = ({
+const TechText = forwardRef<TechTextHandle, TechTextProps>(function TechText({
   text = 'React Bits',
   fontFamily = '',
   fontWeight = 600,
@@ -130,11 +134,22 @@ const TechText = ({
   bleed = 0,
   className = '',
   style
-}: TechTextProps) => {
+}: TechTextProps, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const settingsRef = useRef<Settings | null>(null);
   const wakeRef = useRef<() => void>(() => {});
+  const impactRef = useRef<(vx: number, vy: number, from: 'left' | 'right') => void>(() => {});
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      impact(vx, vy = 0, from = 'right') {
+        impactRef.current(vx, vy, from);
+      }
+    }),
+    []
+  );
 
   useEffect(() => {
     const bleedX =
@@ -796,13 +811,30 @@ const TechText = ({
 
     const kick = (index: number) => {
       const strength = (word ? word.size : 120) * 11;
-      kicks.push({ index, at: pulse, velocity: strength });
+      kicks.push({ index, at: pulse, vx: 0, vy: -strength });
       for (let d = 1; d < glyphs.length; d++) {
         const velocity = strength * Math.pow(KICK_DECAY, d);
         if (velocity < 30) break;
         for (const j of [index - d, index + d]) {
-          if (j >= 0 && j < glyphs.length) kicks.push({ index: j, at: pulse + d * 0.055, velocity });
+          if (j >= 0 && j < glyphs.length) kicks.push({ index: j, at: pulse + d * 0.055, vx: 0, vy: -velocity });
         }
+      }
+      wakeRef.current();
+    };
+
+    impactRef.current = (vx, vy, from) => {
+      if (reducedMotion || introducing || !glyphs.length) return;
+      const startIndex = from === 'right' ? glyphs.length - 1 : 0;
+      const dir = from === 'right' ? -1 : 1;
+      for (let d = 0; d < glyphs.length; d++) {
+        const idx = startIndex + dir * d;
+        const decay = Math.pow(0.65, d);
+        kicks.push({
+          index: idx,
+          at: pulse + d * 0.042,
+          vx: vx * decay,
+          vy: vy * decay
+        });
       }
       wakeRef.current();
     };
@@ -882,7 +914,10 @@ const TechText = ({
       for (let k = kicks.length - 1; k >= 0; k--) {
         if (kicks[k].at > pulse) continue;
         const glyph = glyphs[kicks[k].index];
-        if (glyph) glyph.velocity.y -= kicks[k].velocity;
+        if (glyph) {
+          glyph.velocity.x += kicks[k].vx;
+          glyph.velocity.y += kicks[k].vy;
+        }
         kicks.splice(k, 1);
       }
 
@@ -1139,6 +1174,7 @@ const TechText = ({
       alive = false;
       cancelAnimationFrame(raf);
       wakeRef.current = () => {};
+      impactRef.current = () => {};
       resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
       intersectionObserver.disconnect();
@@ -1166,6 +1202,6 @@ const TechText = ({
       <canvas ref={canvasRef} className="pointer-events-none absolute top-0 left-0 block" />
     </div>
   );
-};
+});
 
 export default TechText;

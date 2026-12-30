@@ -192,7 +192,7 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                 setIconHovered(false);
                 setMenuOpen(true);
               }}
-              className="flex size-9 shrink-0 items-center justify-center rounded-full nav-glass text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full nav-glass text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:outline-none"
             >
               <Menu aria-hidden className="size-[18px]" />
             </button>
@@ -245,7 +245,7 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                   type="button"
                   aria-label={zh ? "关闭导航菜单" : "Close navigation menu"}
                   onClick={() => setMenuOpen(false)}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full nav-glass text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full nav-glass text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:outline-none"
                 >
                   <XIcon aria-hidden className="size-[18px]" />
                 </button>
@@ -283,7 +283,7 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                   onFocus={() => setIconHovered(true)}
                   onBlur={() => setIconHovered(false)}
                   onClick={() => jumpToSection(wheelState.index)}
-                  className="group relative flex size-52 cursor-pointer items-center justify-center rounded-3xl text-[#2b7fff] transition-colors hover:text-[#4d93ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:size-60"
+                  className="group relative flex size-52 cursor-pointer items-center justify-center rounded-3xl text-[#2b7fff] transition-colors hover:text-[#4d93ff] focus:outline-none focus-visible:outline-none lg:size-60"
                 >
                   <AnimatePresence mode="wait" custom={wheelState.dir}>
                     <motion.span
@@ -323,7 +323,7 @@ export function HomeNav({ menu }: { menu?: ReactNode }) {
                         title={option.label}
                         onClick={() => setTheme(option.value)}
                         className={cn(
-                          "inline-flex size-8 items-center justify-center rounded-full border border-transparent text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "inline-flex size-8 items-center justify-center rounded-full border border-transparent text-muted-foreground transition-colors focus:outline-none focus-visible:outline-none",
                           checked && "border-border bg-background text-foreground shadow-xs"
                         )}
                       >

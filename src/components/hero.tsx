@@ -4,13 +4,18 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import type { KubaiIconComponent } from "kubai-icons-react";
 import { AtSign, Code, Component, GraduationCap } from "kubai-icons-react/line";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
+import Image from "next/image";
 import { useTheme } from "next-themes";
 
 const emptySubscribe = () => () => {};
 
 import { GlassLayer, followGlass } from "@/components/liquid-glass/glass-layer";
 import GradientASCII from "@/components/ui/gradient-ascii";
-import { RotatingWords, type RotatingWordsChangeMeta } from "@/components/ui/rotating-words";
+import {
+  RotatingWords,
+  type RotatingWordsChangeMeta,
+  type RotatingWordsHandle,
+} from "@/components/ui/rotating-words";
 import { useLanguage } from "@/components/language-provider";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +76,9 @@ function RolePill({
 }) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [pulseCount, setPulseCount] = useState(0);
-  const hostRef = useRef<HTMLSpanElement>(null);
+  const hostRef = useRef<HTMLButtonElement>(null);
+  const rotatingRef = useRef<RotatingWordsHandle>(null);
+  const pressPosRef = useRef<{ x: number; y: number } | null>(null);
   const RoleIcon = ROLE_ICONS[roleIndex % ROLE_ICONS.length];
 
   const handleRoleChange = useCallback(
@@ -88,11 +95,23 @@ function RolePill({
   );
 
   return (
-    <span
+    <button
       ref={hostRef}
+      type="button"
       data-glass-host=""
+      onPointerDown={(event) => {
+        pressPosRef.current = { x: event.clientX, y: event.clientY };
+      }}
+      onClick={(event) => {
+        const down = pressPosRef.current;
+        pressPosRef.current = null;
+        if (event.detail !== 0 && down && Math.hypot(event.clientX - down.x, event.clientY - down.y) >= 8) {
+          return;
+        }
+        rotatingRef.current?.next();
+      }}
       className={cn(
-        "inline-flex cursor-grab items-center rounded-full border border-black/12 bg-black/[0.04] px-4 py-2 text-[26px] leading-[1.15] tracking-[0.02em] text-[#2b7fff] select-none outline-none backdrop-blur-md active:cursor-grabbing sm:px-5 sm:py-2.5 sm:text-[32px] dark:border-white/15 dark:bg-white/[0.07] dark:text-[#3898ff]",
+        "inline-flex cursor-pointer items-center rounded-full border border-black/12 bg-black/[0.04] px-4 py-2 text-[26px] leading-[1.15] tracking-[0.02em] text-[#2b7fff] select-none outline-none backdrop-blur-md active:cursor-grabbing [&:focus-visible]:!outline-none sm:px-5 sm:py-2.5 sm:text-[32px] dark:border-white/15 dark:bg-white/[0.07] dark:text-[#3898ff]",
         className,
       )}
       style={{ fontWeight: 600 }}
@@ -152,10 +171,10 @@ function RolePill({
           </AnimatePresence>
         </span>
         <span className="inline-flex items-center">
-          <RotatingWords words={words} interval={2200} onChange={handleRoleChange} />
+          <RotatingWords ref={rotatingRef} words={words} interval={2200} onChange={handleRoleChange} />
         </span>
       </span>
-    </span>
+    </button>
   );
 }
 
@@ -237,20 +256,19 @@ export function Hero() {
             )}
             style={{ fontWeight: 600 }}
           >
-            <span aria-hidden className="shrink-0 select-none text-[44px] leading-none">
-              👋
-            </span>
+            <Image
+              src="/1f44b.png"
+              alt=""
+              aria-hidden
+              width={46}
+              height={46}
+              priority
+              className="size-[46px] shrink-0 select-none object-contain"
+            />
             <motion.span ref={hanScope} className="inline-block will-change-transform">
               {t.hero.title}
             </motion.span>
           </h1>
-
-          <p
-            className="mt-4 max-w-md text-base leading-7 text-pretty text-muted-foreground sm:max-w-xl sm:text-lg sm:leading-8 animate-blur-in"
-            style={{ "--blur-delay": "0.35s" } as React.CSSProperties}
-          >
-            {t.hero.description}
-          </p>
         </div>
       </div>
     </section>

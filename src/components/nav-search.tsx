@@ -70,7 +70,7 @@ export function NavSearch() {
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   const expanded = open || query.length > 0;
   const normalizedQuery = query.trim().toLowerCase();
@@ -203,7 +203,8 @@ export function NavSearch() {
     });
     return { flatItems: flat, indexedGroups: indexed };
   }, [groups]);
-  const safeIndex = flatItems.length ? Math.min(activeIndex, flatItems.length - 1) : -1;
+  const safeIndex =
+    activeIndex >= 0 && flatItems.length ? Math.min(activeIndex, flatItems.length - 1) : -1;
   const activeItem = safeIndex >= 0 ? flatItems[safeIndex] : undefined;
 
   useEffect(() => {
@@ -234,7 +235,7 @@ export function NavSearch() {
 
   const runItem = useCallback((item: SearchItem) => {
     setQuery("");
-    setActiveIndex(0);
+    setActiveIndex(-1);
     setOpen(false);
     inputRef.current?.blur();
     item.onSelect();
@@ -245,26 +246,28 @@ export function NavSearch() {
       event.preventDefault();
       if (!open) setOpen(true);
       if (flatItems.length) {
-        setActiveIndex((prev) => (prev + 1) % flatItems.length);
+        setActiveIndex((prev) => (prev < 0 ? 0 : (prev + 1) % flatItems.length));
       }
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       if (!open) setOpen(true);
       if (flatItems.length) {
-        setActiveIndex((prev) => (prev - 1 + flatItems.length) % flatItems.length);
+        setActiveIndex((prev) => (prev < 0 ? flatItems.length - 1 : (prev - 1 + flatItems.length) % flatItems.length));
       }
     } else if (event.key === "Enter") {
-      if (open && activeItem) {
+      const target = activeItem ?? (query.trim() ? flatItems[0] : undefined);
+      if (open && target) {
         event.preventDefault();
-        runItem(activeItem);
+        runItem(target);
       }
     } else if (event.key === "Escape") {
       event.preventDefault();
       if (query) {
         setQuery("");
-        setActiveIndex(0);
+        setActiveIndex(-1);
       } else {
         setOpen(false);
+        setActiveIndex(-1);
         inputRef.current?.blur();
       }
     }
@@ -307,8 +310,9 @@ export function NavSearch() {
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(event) => {
-            setQuery(event.target.value);
-            setActiveIndex(0);
+            const nextQuery = event.target.value;
+            setQuery(nextQuery);
+            setActiveIndex(nextQuery.trim() ? 0 : -1);
             if (!open) setOpen(true);
           }}
           onKeyDown={handleInputKeyDown}
@@ -325,7 +329,7 @@ export function NavSearch() {
             onClick={(event) => {
               event.stopPropagation();
               setQuery("");
-              setActiveIndex(0);
+              setActiveIndex(-1);
               inputRef.current?.focus();
             }}
             className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
@@ -354,6 +358,7 @@ export function NavSearch() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: reducedMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
+            onMouseLeave={() => setActiveIndex(-1)}
             className="fixed inset-x-4 top-[4.5rem] z-50 overflow-hidden rounded-2xl border border-border/70 bg-popover/95 p-1.5 shadow-xl backdrop-blur-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-80"
           >
             <div className="max-h-[min(22rem,65dvh)] overflow-y-auto">

@@ -5,7 +5,6 @@ export const dictionaries = {
     hero: {
       title: "Han",
       roles: ["学生", "开发者", "设计师", "创始人"],
-      description: "道阻且长，行则将至。",
     },
     about: {
       title: "关于",
@@ -109,7 +108,6 @@ export const dictionaries = {
     hero: {
       title: "Han",
       roles: ["Student", "Developer", "Designer", "Founder"],
-      description: "The road is long and steep, yet walking brings you there.",
     },
     about: {
       title: "About",

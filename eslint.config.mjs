@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // 第三方 Liquid Glass 源码按官方要求原样保留，跳过 lint。
+    "src/components/liquid-glass/**",
   ]),
 ]);
 

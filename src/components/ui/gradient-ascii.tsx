@@ -556,7 +556,8 @@ const GradientASCII = ({
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
+      preserveDrawingBuffer: true
     });
     if (!container || !canvas || !gl) return undefined;
 

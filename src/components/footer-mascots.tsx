@@ -6,7 +6,7 @@ import { useRef } from "react";
 
 import { useLanguage } from "@/components/language-provider";
 import { BottomGlow } from "@/components/ui/bottom-glow";
-import { ICP_RECORD, MPS_RECORD } from "@/lib/site";
+import { ICP_RECORD /* , MPS_RECORD */ } from "@/lib/site";
 
 const BotAvatar = dynamic(() => import("bot-avatars").then((module) => module.BotAvatar), { ssr: false });
 
@@ -43,7 +43,7 @@ export function FooterMascots() {
   const zh = locale === "zh";
   const footer = useRef<HTMLElement>(null);
   const nearViewport = useInView(footer, { once: true, margin: "320px" });
-  const mpsCode = MPS_RECORD.match(/\d+/)?.[0] ?? "";
+  // const mpsCode = MPS_RECORD.match(/\d+/)?.[0] ?? "";
 
   return (
     <footer ref={footer} className="relative z-10 mt-8">
@@ -58,6 +58,7 @@ export function FooterMascots() {
           >
             {ICP_RECORD}
           </a>
+          {/* 公安网备号待正式下发后取消注释
           <a
             href={`https://beian.mps.gov.cn/#/query/webSearch?code=${mpsCode}`}
             target="_blank"
@@ -66,6 +67,7 @@ export function FooterMascots() {
           >
             {MPS_RECORD}
           </a>
+          */}
         </div>
       )}
       <div className="pointer-events-none relative -mt-16 overflow-hidden pt-16">

@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Code2, XIcon } from "@/components/animated-icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useTheme } from "next-themes";
 import {
   useEffect,
   useMemo,
@@ -18,6 +19,17 @@ import type { ImageFlight } from "@/lib/use-image-flight";
 import { cn } from "@/lib/utils";
 
 const emptySubscribe = () => () => {};
+
+const FLIGHT_SHADOW = {
+  light: {
+    from: "0 0 0 0px rgba(0, 0, 0, 0), 0 2px 8px -2px rgba(0, 0, 0, 0.04)",
+    to: "0 0 0 1px rgba(0, 0, 0, 0.08), 0 18px 40px -14px rgba(0, 0, 0, 0.22)",
+  },
+  dark: {
+    from: "0 0 0 0px rgba(255, 255, 255, 0), 0 2px 8px -2px rgba(0, 0, 0, 0.12)",
+    to: "0 0 0 1px rgba(255, 255, 255, 0.1), 0 22px 50px -12px rgba(0, 0, 0, 0.65)",
+  },
+} as const;
 
 export interface GalleryLightboxProps {
   open: boolean;
@@ -61,6 +73,8 @@ export function GalleryLightbox({
   flightObjectCover = false,
 }: GalleryLightboxProps) {
   const reducedMotion = useReducedMotion();
+  const { resolvedTheme } = useTheme();
+  const flightShadow = resolvedTheme === "dark" ? FLIGHT_SHADOW.dark : FLIGHT_SHADOW.light;
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const swipedRef = useRef(false);
@@ -318,7 +332,7 @@ export function GalleryLightbox({
           aria-hidden
           draggable={false}
           className={cn(
-            "pointer-events-none fixed z-[80] rounded-xl shadow-2xl",
+            "pointer-events-none fixed z-[80] rounded-xl",
             flightObjectCover ? "object-cover" : "object-contain"
           )}
           style={{
@@ -336,14 +350,20 @@ export function GalleryLightbox({
                   y: flight.from.top - flight.to.top,
                   scaleX: flight.from.width / flight.to.width,
                   scaleY: flight.from.height / flight.to.height,
+                  boxShadow: flightShadow.from,
                 }
               : {
                   x: flight.from.left - flight.to.left,
                   y: flight.from.top - flight.to.top,
                   scale: flight.from.width / flight.to.width,
+                  boxShadow: flightShadow.from,
                 }
           }
-          animate={flightObjectCover ? { x: 0, y: 0, scaleX: 1, scaleY: 1 } : { x: 0, y: 0, scale: 1 }}
+          animate={
+            flightObjectCover
+              ? { x: 0, y: 0, scaleX: 1, scaleY: 1, boxShadow: flightShadow.to }
+              : { x: 0, y: 0, scale: 1, boxShadow: flightShadow.to }
+          }
           transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
           onAnimationComplete={onFlightComplete}
         />

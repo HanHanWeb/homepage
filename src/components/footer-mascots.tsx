@@ -48,20 +48,8 @@ export function FooterMascots() {
   return (
     <footer ref={footer} className="relative z-10 mt-8">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10"><BottomGlow /></div>
-      <div className="pointer-events-none relative -mt-16 overflow-hidden pt-16">
-        <div className="site-container">
-          <div className="flex h-24 items-end justify-between px-5 sm:px-12">
-            {nearViewport && (
-              <>
-                <Mascot kind="clover" />
-                <Mascot kind="star" />
-              </>
-            )}
-          </div>
-        </div>
-      </div>
       {zh && (
-        <div className="flex flex-col items-center justify-center gap-1.5 px-4 pt-1 pb-9 text-xs text-muted-foreground/75 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-9 sm:flex-row sm:gap-4 sm:p-0">
+        <div className="relative z-10 flex flex-col items-center justify-center gap-1.5 px-4 pb-1 text-xs text-muted-foreground/75 md:pointer-events-none md:absolute md:inset-x-0 md:bottom-9 md:flex-row md:gap-4 md:p-0">
           <a
             href="https://beian.miit.gov.cn/"
             target="_blank"
@@ -80,6 +68,18 @@ export function FooterMascots() {
           </a>
         </div>
       )}
+      <div className="pointer-events-none relative -mt-16 overflow-hidden pt-16">
+        <div className="site-container">
+          <div className="flex h-24 items-end justify-between px-5 sm:px-12">
+            {nearViewport && (
+              <>
+                <Mascot kind="clover" />
+                <Mascot kind="star" />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </footer>
   );
 }

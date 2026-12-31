@@ -8,8 +8,8 @@ export function ScrollProgress() {
 
   return (
     <svg aria-hidden viewBox="0 0 48 48" className="pointer-events-none absolute inset-0 size-full -rotate-90">
-      <circle cx="24" cy="24" r="21" fill="none" strokeWidth="1.5" className="stroke-border" />
-      <motion.circle cx="24" cy="24" r="21" fill="none" strokeWidth="1.5" strokeLinecap="round" className="stroke-foreground" style={{ pathLength: smooth }} />
+      <circle cx="24" cy="24" r="23.25" fill="none" strokeWidth="1.5" className="stroke-border" />
+      <motion.circle cx="24" cy="24" r="23.25" fill="none" strokeWidth="1.5" strokeLinecap="round" className="stroke-foreground" style={{ pathLength: smooth }} />
     </svg>
   );
 }

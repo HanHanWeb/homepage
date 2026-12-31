@@ -43,20 +43,50 @@ const STAT_ICONS = [
 /** 界面生态精选项目暂时注释掉，恢复时改为 true。 */
 const SHOW_FEATURED_PROJECT = false;
 
-function ProjectLinks({ project, en }: { project: Project; en: boolean }) {
+function ProjectLinks({
+  project,
+  en,
+  size = "sm",
+}: {
+  project: Project;
+  en: boolean;
+  size?: "sm" | "md";
+}) {
   const isGitHub = project.url?.startsWith("https://github.com/");
   const githubUrl = project.githubUrl ?? (isGitHub ? project.url : undefined);
   const websiteUrl = isGitHub ? undefined : project.url;
   if (!githubUrl && !websiteUrl) return null;
+  const large = size === "md";
   return (
     <div className="flex shrink-0 items-center gap-2">
       {githubUrl && (
-        <a href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${project.nameEn} · GitHub`} title="GitHub" className="cursor-spotlight inline-flex size-8 items-center justify-center rounded-full bg-muted transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-          <GithubIcon className="size-4" />
+        <a
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${project.nameEn} · GitHub`}
+          title="GitHub"
+          className={cn(
+            "cursor-spotlight inline-flex items-center justify-center rounded-full bg-muted transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            large ? "size-10" : "size-8",
+          )}
+        >
+          <GithubIcon className={large ? "size-[18px]" : "size-4"} />
         </a>
       )}
       {websiteUrl && (
-        <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="cursor-spotlight inline-flex min-h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-xs transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{en ? "Visit" : "访问"}<ArrowUpRight aria-hidden className="size-3.5" /></a>
+        <a
+          href={websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "cursor-spotlight inline-flex items-center gap-1.5 rounded-full bg-muted transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            large ? "h-10 px-4 text-sm" : "min-h-8 px-3 text-xs",
+          )}
+        >
+          {en ? "Visit" : "访问"}
+          <ArrowUpRight aria-hidden className={large ? "size-4" : "size-3.5"} />
+        </a>
       )}
     </div>
   );
@@ -213,7 +243,7 @@ export function Projects() {
           setSlideDirection(dir);
           setShotIndex(nextIndex);
         }}
-        actions={selected ? <ProjectLinks project={selected} en={en} /> : undefined}
+        actions={selected ? <ProjectLinks project={selected} en={en} size="md" /> : undefined}
         imageRef={dialogImage}
         triggerRef={trigger}
         flight={flight}

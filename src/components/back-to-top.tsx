@@ -31,7 +31,7 @@ export function BackToTop() {
           exit={{ opacity: 0, y: 12, scale: 0.9 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
           onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
-          className="fixed right-6 bottom-6 z-50 flex size-12 items-center justify-center rounded-full border bg-card/80 shadow-sm backdrop-blur transition-colors hover:bg-card hover:shadow-md focus:outline-none focus-visible:outline-none"
+          className="fixed right-6 bottom-6 z-50 flex size-12 cursor-pointer items-center justify-center rounded-full bg-card/80 shadow-sm backdrop-blur transition-colors hover:bg-card hover:shadow-md focus:outline-none focus-visible:outline-none"
         >
           <ScrollProgress />
           <ArrowUp aria-hidden className="size-4" />

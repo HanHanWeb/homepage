@@ -26,12 +26,12 @@ const monaSans = Mona_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Han — Student · Developer · Designer",
+  title: "个人创作成果汇集",
   description:
     "一名学生、开发者与设计师。目前主要探索 Web 开发与 AI 应用。",
   openGraph: {
     type: "website",
-    siteName: "Han",
+    siteName: "个人创作成果汇集",
     locale: "zh_CN",
     url: "/",
     images: ["/icon.png"],

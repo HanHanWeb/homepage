@@ -99,7 +99,7 @@ export const dictionaries = {
       toggleLang: "切换语言",
     },
     meta: {
-      title: "Han — Student · Developer · Designer",
+      title: "个人创作成果汇集",
       description:
         "一名学生、开发者与设计师。目前主要探索 Web 开发与 AI 应用。",
     },

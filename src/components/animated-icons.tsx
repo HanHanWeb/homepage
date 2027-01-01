@@ -4,8 +4,6 @@ import type { KubaiIconComponent } from "kubai-icons-react";
 import {
   ArrowUp as KubaiArrowUp,
   ArrowUpRight as KubaiArrowUpRight,
-  Calendar as KubaiCalendar,
-  Check as KubaiCheck,
   ChevronDown as KubaiChevronDown,
   ChevronLeft as KubaiChevronLeft,
   ChevronRight as KubaiChevronRight,
@@ -14,10 +12,8 @@ import {
   Code as KubaiCode,
   Component as KubaiComponent,
   Copy as KubaiCopy,
-  FileText as KubaiFileText,
   FolderGit as KubaiFolderGit,
   GitBranch as KubaiGitBranch,
-  ImageDown as KubaiImageDown,
   Languages as KubaiLanguages,
   Link2 as KubaiLink2,
   Mail as KubaiMail,
@@ -25,11 +21,8 @@ import {
   Moon as KubaiMoon,
   Pause as KubaiPause,
   Play as KubaiPlay,
-  QrCode as KubaiQrCode,
   Quote as KubaiQuote,
-  Rss as KubaiRss,
   Search as KubaiSearch,
-  Sliders as KubaiSliders,
   Sparkles as KubaiSparkles,
   SquarePlay as KubaiSquarePlay,
   Sun as KubaiSun,
@@ -251,22 +244,16 @@ function createMenuIcon(name: string, load: AnimationLoader) {
 
 export const ArrowUp = createKubaiWrapper(KubaiArrowUp);
 export const ArrowUpRight = createKubaiWrapper(KubaiArrowUpRight);
-export const Calendar = createKubaiWrapper(KubaiCalendar);
-export const Check = createKubaiWrapper(KubaiCheck);
-export const CheckIcon = Check;
 export const ChevronDown = createKubaiWrapper(KubaiChevronDown);
 export const ChevronLeft = createKubaiWrapper(KubaiChevronLeft);
 export const ChevronRight = createKubaiWrapper(KubaiChevronRight);
-export const ChevronRightIcon = ChevronRight;
 export const ChevronUp = createKubaiWrapper(KubaiChevronUp);
 export const Clock = createKubaiWrapper(KubaiClock);
 export const Code2 = createKubaiWrapper(KubaiCode);
 export const Component = createKubaiWrapper(KubaiComponent);
 export const Copy = createKubaiWrapper(KubaiCopy);
-export const FileText = createKubaiWrapper(KubaiFileText);
 export const FolderGit2 = createKubaiWrapper(KubaiFolderGit);
 export const GithubIcon = createKubaiWrapper(KubaiGitBranch);
-export const ImageDown = createKubaiWrapper(KubaiImageDown);
 export const Languages = createKubaiWrapper(KubaiLanguages);
 export const Link2 = createKubaiWrapper(KubaiLink2);
 export const Mail = createKubaiWrapper(KubaiMail);
@@ -275,12 +262,9 @@ export const Monitor = createKubaiWrapper(KubaiMonitor);
 export const Moon = createKubaiWrapper(KubaiMoon);
 export const Pause = createKubaiWrapper(KubaiPause);
 export const Play = createKubaiWrapper(KubaiPlay);
-export const QrCode = createKubaiWrapper(KubaiQrCode);
 export const Quote = createKubaiWrapper(KubaiQuote);
-export const Rss = createKubaiWrapper(KubaiRss);
 export const Search = createKubaiWrapper(KubaiSearch);
 export const SearchIcon = Search;
-export const SlidersHorizontal = createKubaiWrapper(KubaiSliders);
 export const Sparkles = createKubaiWrapper(KubaiSparkles);
 export const SquarePlay = createKubaiWrapper(KubaiSquarePlay);
 export const Sun = createKubaiWrapper(KubaiSun);

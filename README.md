@@ -28,8 +28,6 @@
 
 站点默认中文、跟随系统主题；语言与主题选择都会记在 `localStorage`，下次访问保持原样。
 
-> 博客已恢复运行：`/blog` 与 `/feed.xml` 正常输出，文章结构与维护方式见[下文](#博客)。
-
 ## 功能特性
 
 **首页**（`/`）
@@ -60,9 +58,8 @@
 | 语言 | TypeScript 5 |
 | 样式 | Tailwind CSS 4 · shadcn/ui（`radix-nova` 风格）· Radix UI |
 | 动效 | Motion · tw-animate-css · CSS 合成器动画 |
-| 组件 | cmdk（命令面板）· useanimations（图标）· simple-icons（品牌图标）· react-github-calendar |
-| 博客 | @fancyapps/ui（看图）· qrcode（分享海报） |
-| 字体 | MiSans（CDN）· 标题宋体子集（本地 `public/fonts`）· JetBrains Mono（next/font） |
+| 组件 | kubai-icons-react · useanimations · simple-icons · react-github-calendar |
+| 字体 | Mona Sans（next/font）· IBM Plex Sans SC · 标题宋体子集（本地 `public/fonts`）· JetBrains Mono |
 | 工具链 | pnpm 11 · ESLint 9（`eslint-config-next`） |
 
 ## 快速开始
@@ -93,9 +90,7 @@ pnpm lint
 
 | 变量 | 用途 |
 | ---- | ---- |
-| `NEXT_PUBLIC_SITE_URL` | 站点绝对地址，用于 Open Graph、RSS 与 sitemap。缺省回落到 `https://haans.cn`（见 `src/lib/site.ts`） |
-| `TURSO_DATABASE_URL` | Turso 数据库地址，**仅恢复博客后需要**，用于存文章「有用」计数 |
-| `TURSO_AUTH_TOKEN` | 对应的 Turso 访问令牌 |
+| `NEXT_PUBLIC_SITE_URL` | 站点绝对地址，用于 Open Graph 与 sitemap。缺省回落到 `https://haans.cn`（见 `src/lib/site.ts`） |
 
 ## 目录结构
 
@@ -108,24 +103,18 @@ homepage/
 │   │   ├── globals.css          # Tailwind 4 入口、字体与设计令牌
 │   │   ├── projects/            # 项目页
 │   │   ├── friends/             # 友链页
-│   │   ├── blog/                # 博客路由
-│   │   ├── feed.xml/            # RSS 订阅源
 │   │   ├── sitemap.ts           # /sitemap.xml，revalidate 3600s
 │   │   └── robots.ts            # /robots.txt
 │   ├── components/              # 页面区块与通用组件
-│   │   ├── ui/                  # shadcn/ui 基础组件
-│   │   └── blog/                # 博客视图组件
-│   ├── lib/                     # 数据与工具
-│   │   ├── i18n.ts              # 中英文案字典（唯一文案来源）
-│   │   ├── projects.ts          # 项目与专注领域数据
-│   │   ├── socials.ts           # 联系方式
-│   │   ├── friends.ts           # 友链名单
-│   │   ├── site.ts              # 站点地址
-│   │   └── blog*.ts             # 文章读取、渲染与元信息
-│   └── registry/magicui/        # 内置的 magicui 组件（终端、文字动画等）
-├── blog/                        # 文章内容：<slug>/index.md + 同目录图片
+│   │   ├── liquid-glass/        # Liquid Glass 组件
+│   │   └── ui/                  # shadcn/ui 与动效基础组件
+│   └── lib/                     # 数据与工具
+│       ├── i18n.ts              # 中英文案字典（唯一文案来源）
+│       ├── projects.ts          # 项目与专注领域数据
+│       ├── socials.ts           # 联系方式
+│       ├── friends.ts           # 友链名单
+│       └── site.ts              # 站点地址与备案信息
 ├── public/                      # 图标、字体、作品截图
-├── scripts/setup-blog-db.mjs    # 初始化博客数据表
 └── docs/                        # README 预览图
 ```
 
@@ -145,46 +134,9 @@ homepage/
 
 两套语言共用同一份结构，只加中文不补英文会导致英文站点出现空字段，记得成对修改。
 
-## 博客
-
-`/blog`、`/blog/<slug>`、`/blog/<slug>/<文件名>`、`/feed.xml` 均已启用：文章随仓库存储、运行时读取，导航、命令面板与 sitemap 均已收录入口。文章「有用」计数依赖 Turso 数据库，属可选项，不配置不影响博客浏览。
-
-**文章结构**——一个目录即一篇文章，目录名就是 slug：
-
-```
-blog/
-└── nextstep2026/
-    ├── index.md          # frontmatter + Markdown 正文
-    ├── DSC00369.webp     # 图片与正文同目录，正文里用相对路径引用
-    └── ...
-```
-
-`index.md` 头部是 `---` 包裹的 frontmatter：
-
-```markdown
----
-title: 文章标题
-description: 列表页与 RSS 显示的摘要。
-category: 随笔
-tags: [标签一, 标签二]
-date: 2026-07-06
----
-
-正文段落……
-
-![图片说明](DSC00369.webp)
-```
-
-**启用「有用」计数（可选）**：
-
-1. 安装数据库依赖 `pnpm add -D @libsql/client`（脚本用的，目前不在依赖里）；
-2. 配置 `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` 后执行 `node scripts/setup-blog-db.mjs` 建表。
-
 ## 部署
 
 - **GitHub Actions + 自托管服务器**：推送到 `main` 后由 `.github/workflows/ci.yml` 自动构建并通过 SSH 部署到自有服务器（运行环境需 Node ≥ 20.9，也可手动 `pnpm build && pnpm start`）。
-
-若日后恢复博客，注意 `blog/` 是运行时读取的目录：用 standalone 输出部署时必须在 `next.config.ts` 里打开 `outputFileTracingIncludes`，否则线上读不到文章。
 
 ## 说明
 
@@ -194,4 +146,4 @@ date: 2026-07-06
 
 ## 许可证
 
-代码使用 [MIT](LICENSE) 许可证；站内文章内容采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh) 协议。
+代码使用 [MIT](LICENSE) 许可证。

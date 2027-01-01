@@ -13,7 +13,7 @@
 [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-radix--nova-000000?style=flat-square&logo=shadcnui&logoColor=white)](https://ui.shadcn.com)
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
-[在线预览](https://www.hhan.me) · [项目](https://www.hhan.me/projects) · [友情链接](https://www.hhan.me/friends)
+[在线预览](https://haans.cn) · [项目](https://haans.cn/projects) · [友情链接](https://haans.cn/friends)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.webp">
@@ -93,7 +93,7 @@ pnpm lint
 
 | 变量 | 用途 |
 | ---- | ---- |
-| `NEXT_PUBLIC_SITE_URL` | 站点绝对地址，用于 Open Graph、RSS 与 sitemap。缺省回落到 `https://www.hhan.me`（见 `src/lib/site.ts`） |
+| `NEXT_PUBLIC_SITE_URL` | 站点绝对地址，用于 Open Graph、RSS 与 sitemap。缺省回落到 `https://haans.cn`（见 `src/lib/site.ts`） |
 | `TURSO_DATABASE_URL` | Turso 数据库地址，**仅恢复博客后需要**，用于存文章「有用」计数 |
 | `TURSO_AUTH_TOKEN` | 对应的 Turso 访问令牌 |
 
@@ -182,8 +182,7 @@ date: 2026-07-06
 
 ## 部署
 
-- **Vercel**：导入仓库，在环境变量里设置 `NEXT_PUBLIC_SITE_URL`，其余用默认构建即可。
-- **自托管 Node**：`pnpm build && pnpm start`（运行环境需 Node ≥ 20.9）。
+- **GitHub Actions + 自托管服务器**：推送到 `main` 后由 `.github/workflows/ci.yml` 自动构建并通过 SSH 部署到自有服务器（运行环境需 Node ≥ 20.9，也可手动 `pnpm build && pnpm start`）。
 
 若日后恢复博客，注意 `blog/` 是运行时读取的目录：用 standalone 输出部署时必须在 `next.config.ts` 里打开 `outputFileTracingIncludes`，否则线上读不到文章。
 

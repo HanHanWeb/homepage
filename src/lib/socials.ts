@@ -32,8 +32,8 @@ export const SOCIALS: Array<{
   {
     name: "邮箱",
     nameEn: "Email",
-    handle: "im[at]hhan.me",
-    href: "mailto:im@hhan.me",
+    handle: "im[at]haans.cn",
+    href: "mailto:im@haans.cn",
   },
   {
     name: "爱发电",

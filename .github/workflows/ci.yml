@@ -6,7 +6,7 @@ on:
   pull_request:
 
 env:
-  NEXT_PUBLIC_SITE_URL: http://43.143.35.138
+  NEXT_PUBLIC_SITE_URL: https://haans.cn
 
 jobs:
   verify:
